@@ -211,6 +211,48 @@ function translateCalendarTitle(rawTitle) {
   return matched || out !== src ? out : src;
 }
 
+function isCoreCalendarEvent(ev) {
+  if (!ev || ev.impact !== "High") return false;
+  const t = String(ev.title || "").toLowerCase();
+  if (
+    t.includes("interest rate") ||
+    t.includes("federal funds rate") ||
+    t.includes("fomc") ||
+    t.includes("monetary policy") ||
+    t.includes("policy rate") ||
+    t.includes("bank rate") ||
+    t.includes("main refinancing") ||
+    t.includes("ecb press conference") ||
+    t.includes("boj press conference") ||
+    t.includes("boj outlook")
+  ) {
+    return true;
+  }
+  if (/\bspeaks?\b|\btestif(y|ies)\b/i.test(t)) return false;
+  if (
+    t.includes("non-farm") ||
+    t.includes("nonfarm") ||
+    t.includes("nfp") ||
+    t.includes("adp ") ||
+    t.includes("unemployment rate") ||
+    t.includes("jolts")
+  ) {
+    return true;
+  }
+  if (t.includes("cpi") || t.includes("pce") || t.includes("inflation")) {
+    return true;
+  }
+  if (
+    t.includes("gdp") ||
+    t.includes("ism manufacturing") ||
+    t.includes("ism services") ||
+    t.includes("retail sales")
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function classifyCalendarEvent(title, impact) {
   const t = String(title || "").toLowerCase();
   if (
@@ -1140,6 +1182,7 @@ class TradingOSView extends ItemView {
       calNotice: "",
       calSource: "",
       mktError: "",
+      showSecondaryHigh: false,
       showMedium: false,
       showPast: false,
       showBtc: false,
@@ -2407,8 +2450,11 @@ class TradingOSView extends ItemView {
       const todayNy = meta.ny.dateStr;
       const nowMs = Date.now();
       const todayHighs = this.intelState.calendar.filter(
-        (e) => e.nyDateStr === todayNy && e.impact === "High"
+        (e) => e.nyDateStr === todayNy && isCoreCalendarEvent(e)
       );
+      const todaySecondaryCount = this.intelState.calendar.filter(
+        (e) => e.nyDateStr === todayNy && e.impact === "High" && !isCoreCalendarEvent(e)
+      ).length;
       const hasPendingHigh = todayHighs.some((e) => e.tsMs > nowMs - 15 * 60 * 1000);
       const bannerTone = !this.intelState.calendar.length && this.intelState.loading
         ? ""
@@ -2434,7 +2480,8 @@ class TradingOSView extends ItemView {
       } else if (this.intelState.calError) {
         left.createSpan({ text: `⚠️ 紅標日曆離線（${this.intelState.calError}）` });
       } else {
-        left.createSpan({ text: "🟢 今日無 USD/EUR/GBP/JPY 紅標數據｜環境乾淨可依 0721 執行" });
+        const extraNote = todaySecondaryCount > 0 ? `（已略過 ${todaySecondaryCount} 筆次級紅標）` : "";
+        left.createSpan({ text: `🟢 今日無 USD/EUR/GBP/JPY 核心紅標數據｜環境乾淨可依 0721 執行${extraNote}` });
       }
 
       if (meta.weekdayTips.length) {
@@ -2454,7 +2501,7 @@ class TradingOSView extends ItemView {
     const meta = this.getNyClockMeta();
     const todayNy = meta.ny.dateStr;
     const nowMs = Date.now();
-    const todayHighs = this.intelState.calendar.filter((e) => e.nyDateStr === todayNy && e.impact === "High");
+    const todayHighs = this.intelState.calendar.filter((e) => e.nyDateStr === todayNy && isCoreCalendarEvent(e));
     const lines = [
       `# 📡 Trading OS 每日盤前簡報 (${todayNy} NY / ${meta.isDST ? "夏令 EDT" : "冬令 EST"})`,
       `- 時段狀態：${meta.activeKz}`,
@@ -2574,6 +2621,20 @@ class TradingOSView extends ItemView {
     });
     ffLink.target = "_blank";
     ffLink.rel = "noopener noreferrer";
+    const nowMs = Date.now();
+    const secondaryHighCount = this.intelState.calendar.filter(
+      (e) => e.impact === "High" && !isCoreCalendarEvent(e) && (this.intelState.showPast || e.tsMs > nowMs - 15 * 60 * 1000)
+    ).length;
+    if (secondaryHighCount > 0 || this.intelState.showSecondaryHigh) {
+      const btnSec = calCtrl.createEl("button", {
+        cls: `tos-ghost-btn tos-toggle-btn ${this.intelState.showSecondaryHigh ? "is-on" : ""}`,
+        text: this.intelState.showSecondaryHigh ? `✓ 🔍 次級紅標已顯示 (${secondaryHighCount})` : `🔍 顯示次級紅標 (${secondaryHighCount})`,
+      });
+      btnSec.onclick = () => {
+        this.intelState.showSecondaryHigh = !this.intelState.showSecondaryHigh;
+        this.render();
+      };
+    }
     const btnToggleMed = calCtrl.createEl("button", {
       cls: `tos-ghost-btn tos-toggle-btn ${this.intelState.showMedium ? "is-on is-med" : ""}`,
       text: this.intelState.showMedium ? "✓ 🟠 橘標已顯示" : "🟠 顯示橘標",
@@ -2589,10 +2650,12 @@ class TradingOSView extends ItemView {
       if (this.intelState.calNotice) {
         calCard.createDiv({ cls: "tos-muted", text: this.intelState.calNotice });
       }
-      const nowMs = Date.now();
-      const baseList = this.intelState.calendar.filter((e) =>
-        this.intelState.showMedium ? true : e.impact === "High"
-      );
+      const baseList = this.intelState.calendar.filter((e) => {
+        if (e.impact === "High") {
+          return this.intelState.showSecondaryHigh ? true : isCoreCalendarEvent(e);
+        }
+        return this.intelState.showMedium;
+      });
       const pastCount = baseList.filter((e) => e.tsMs <= nowMs - 15 * 60 * 1000).length;
       const list = this.intelState.showPast
         ? baseList
@@ -2615,7 +2678,7 @@ class TradingOSView extends ItemView {
         const tblWrap = calCard.createDiv({ cls: "tos-table-wrap" });
         const tbl = tblWrap.createEl("table", { cls: "tos-table tos-table-wide tos-cal-tbl" });
         const hr = tbl.createEl("thead").createEl("tr");
-        for (const h of ["時間與倒數", "幣別", "事件內容（中英對照）", "Allen 處置規則", "公布 / 預測 / 前值"]) {
+        for (const h of ["時間與倒數", "幣別", "事件內容（中英對照）", "Allen 處置規則"]) {
           hr.createEl("th", { text: h });
         }
         const tb = tbl.createEl("tbody");
@@ -2672,11 +2735,18 @@ class TradingOSView extends ItemView {
           appendDualFlagBadge(ccyBadge, grp.country, null);
           ccyBadge.createSpan({ text: grp.country });
 
-          // 3. 事件內容（中英兼容，同時間多筆條列）
+          // 3. 事件內容（中英兼容，同時間多筆條列；數值細節收進懸停提示）
           const tdEv = tr.createEl("td", { cls: "tos-cal-ev-cell" });
           for (let idx = 0; idx < grp.items.length; idx++) {
             const ev = grp.items[idx];
             const itemBox = tdEv.createDiv({ cls: idx > 0 ? "tos-cal-ev-sub" : "" });
+            const valParts = [];
+            if (ev.actual && ev.actual !== "-") valParts.push(`公布 ${ev.actual}`);
+            if (ev.forecast && ev.forecast !== "-") valParts.push(`預測 ${ev.forecast}`);
+            if (ev.previous && ev.previous !== "-") valParts.push(`前值 ${ev.previous}`);
+            if (valParts.length) {
+              itemBox.title = valParts.join(" ｜ ");
+            }
             const hasZh = ev.zhTitle && ev.zhTitle !== ev.title;
             itemBox.createDiv({ cls: "tos-cal-ev-zh", text: hasZh ? ev.zhTitle : ev.title });
             if (hasZh) {
@@ -2688,31 +2758,6 @@ class TradingOSView extends ItemView {
           const tdRule = tr.createEl("td", { cls: "tos-cal-rule-cell" });
           tdRule.createSpan({ cls: `tos-pill ${grp.level === "ban" ? "warn" : grp.level === "warn" ? "caution" : ""}`, text: grp.tag });
           tdRule.createDiv({ cls: "tos-cal-rule-desc", text: grp.rule });
-
-          // 5. 公布 / 預測 / 前值（對應條列）
-          const tdVal = tr.createEl("td", { cls: "tos-cal-val-cell" });
-          const hasAnyVal = grp.items.some((x) => (x.actual && x.actual !== "-") || (x.forecast && x.forecast !== "-") || (x.previous && x.previous !== "-"));
-          if (!hasAnyVal) {
-            tdVal.createDiv({ cls: "tos-muted", text: "-" });
-          } else {
-            for (let idx = 0; idx < grp.items.length; idx++) {
-              const ev = grp.items[idx];
-              const vBox = tdVal.createDiv({ cls: idx > 0 ? "tos-cal-ev-sub" : "" });
-              const hasAct = ev.actual && ev.actual !== "-";
-              const hasFc = ev.forecast && ev.forecast !== "-";
-              const hasPrev = ev.previous && ev.previous !== "-";
-              if (hasAct || hasFc || hasPrev) {
-                if (hasAct) {
-                  const actEl = vBox.createDiv({ text: `公布：${ev.actual}` });
-                  actEl.classList.add("tos-cal-actual");
-                }
-                if (hasFc) vBox.createDiv({ text: `預測：${ev.forecast}` });
-                if (hasPrev) vBox.createDiv({ cls: "tos-muted", text: `前值：${ev.previous}` });
-              } else {
-                vBox.createDiv({ cls: "tos-muted", text: "—" });
-              }
-            }
-          }
         }
       }
     }
@@ -5047,6 +5092,65 @@ class TradingOSView extends ItemView {
         await this.ensureIntelData(true);
       }
       this.render();
+    };
+    const btnGitSync = tabsRight.createEl("button", {
+      cls: "tos-ext-btn tos-git-sync-btn",
+      text: "☁️ 備份",
+      title: "一鍵將 Trading Vault 與外掛專案 Commit 並 Push 至 GitHub Private 私人倉庫",
+    });
+    btnGitSync.onclick = async () => {
+      const req = (window as any)?.require;
+      const cp = req ? req("child_process") : null;
+      const fsMod = req ? req("fs") : null;
+      if (!cp || !fsMod) {
+        new Notice("⚠️ 一鍵 Git 備份僅支援 Obsidian 桌面端", 4000);
+        return;
+      }
+      const execGit = (args: string[], cwd: string) =>
+        new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
+          cp.execFile("git", args, { cwd, windowsHide: true }, (err: any, stdout: string, stderr: string) => {
+            resolve({ code: err ? err.code || 1 : 0, stdout: String(stdout || "").trim(), stderr: String(stderr || "").trim() });
+          });
+        });
+      const syncRepo = async (label: string, repoPath: string) => {
+        if (!repoPath || !fsMod.existsSync(`${repoPath}\\.git`) && !fsMod.existsSync(`${repoPath}/.git`)) {
+          return `${label}: 略過`;
+        }
+        const st = await execGit(["status", "--porcelain"], repoPath);
+        if (st.code !== 0) return `${label}: 檢查失敗`;
+        let committed = false;
+        if (st.stdout) {
+          const addRes = await execGit(["add", "-A"], repoPath);
+          if (addRes.code !== 0) return `${label}: 暫存失敗`;
+          const now = new Date();
+          const pad = (n: number) => String(n).padStart(2, "0");
+          const ts = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+          const cm = await execGit(["commit", "-m", `chore(sync): auto backup ${ts}`], repoPath);
+          if (cm.code !== 0) return `${label}: Commit 失敗`;
+          committed = true;
+        }
+        const ahead = await execGit(["rev-list", "--count", "@{u}..HEAD"], repoPath);
+        const needPush = committed || (ahead.code === 0 && Number(ahead.stdout) > 0);
+        if (!needPush) return `${label}: 已最新`;
+        const ps = await execGit(["push", "origin", "main"], repoPath);
+        if (ps.code !== 0) return `${label}: 推送失敗 (${ps.stderr.split("\n")[0] || "error"})`;
+        return `${label}: 已同步`;
+      };
+
+      btnGitSync.disabled = true;
+      btnGitSync.textContent = "⏳ 備份中";
+      try {
+        const vaultBase = (this.app?.vault?.adapter as any)?.basePath || "C:\\Trading Vault";
+        const wbBase = "c:\\Users\\eric\\.gemini\\test\\trading-os-workbench";
+        const r1 = await syncRepo("Vault", vaultBase);
+        const r2 = await syncRepo("外掛", wbBase);
+        new Notice(`☁️ GitHub Private 備份結果：${r1} ｜ ${r2}`, 6000);
+      } catch (e: any) {
+        new Notice(`❌ 備份發生異常：${e?.message || e}`, 5000);
+      } finally {
+        btnGitSync.disabled = false;
+        btnGitSync.textContent = "☁️ 備份";
+      }
     };
     const navItems = [
       { label: "🎯 圖書館總目錄 ↗", path: HOME_MOC_PATH },
