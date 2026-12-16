@@ -579,6 +579,7 @@ export class UnifiedEditorModal extends Modal {
           this.markDirty();
         };
         this.textField(sub, "預設建卡 Setup", st, "defaultSetup", "例：動能回流 1");
+        this.textField(sub, "原課鐵律", st, "rule");
       }
     } else if (sec === "strat_rule" && curStrat) {
       const box = body.createDiv({ cls: "tos-ed-group" });
