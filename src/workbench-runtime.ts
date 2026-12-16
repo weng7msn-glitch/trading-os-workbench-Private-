@@ -687,9 +687,11 @@ class TradeEditModal extends Modal {
     lotInp.step = "any";
     lotInp.value = String(this.trade.lots === "-" ? 0 : this.trade.lots);
 
-    // 分區 2：價位軌跡（4 欄並排）
+    // 分區 2：價位軌跡（含前方障礙 1:1.2 保本空間預覽）
     const sec2 = scrollBody.createDiv({ cls: "tos-ed-group" });
-    sec2.createDiv({ cls: "tos-ed-group-title", text: "🎯 價位軌跡" });
+    const sec2Head = sec2.createDiv({ cls: "tos-ed-group-head" });
+    sec2Head.createDiv({ cls: "tos-ed-group-title", text: "🎯 價位軌跡" });
+    const obsPreviewBadge = sec2Head.createSpan({ cls: "tos-badge neutral" });
     const g2 = sec2.createDiv({ cls: "tos-trade-grid-4" });
 
     const entryInp = addField(g2, "進場價 (Entry)", document.createElement("input"));
@@ -711,6 +713,34 @@ class TradeEditModal extends Modal {
     tpInp.type = "number";
     tpInp.step = "any";
     tpInp.value = String(this.trade.tp || 0);
+
+    const obsInp = addField(g2, "前方障礙 (1:1.2 選填)", document.createElement("input"));
+    obsInp.type = "number";
+    obsInp.step = "any";
+    obsInp.placeholder = "最近障礙價位";
+    obsInp.value = this.trade.obstacle ? String(this.trade.obstacle) : "";
+
+    const updateObsPreview = () => {
+      const en = Number(entryInp.value) || 0;
+      const sl = Number(slInp.value) || 0;
+      const ob = Number(obsInp.value) || 0;
+      const riskDist = Math.abs(en - sl);
+      if (en > 0 && riskDist > 0 && ob > 0) {
+        const obsR = Math.abs(ob - en) / riskDist;
+        obsPreviewBadge.textContent =
+          obsR >= 1.2
+            ? `✅ 保本空間 ${obsR.toFixed(2)}R (≥1.2R)`
+            : `⚠️ 障礙過近 ${obsR.toFixed(2)}R (<1.2R)`;
+        obsPreviewBadge.className = `tos-badge ${obsR >= 1.2 ? "ok" : "warn"}`;
+      } else {
+        obsPreviewBadge.textContent = "填寫障礙價可檢核 1:1.2 保本空間";
+        obsPreviewBadge.className = "tos-badge neutral";
+      }
+    };
+    updateObsPreview();
+    entryInp.addEventListener("input", updateObsPreview);
+    slInp.addEventListener("input", updateObsPreview);
+    obsInp.addEventListener("input", updateObsPreview);
 
     // 分區 3：結算績效（4 欄並排 ＋ 即時淨盈虧預覽）
     const sec3 = scrollBody.createDiv({ cls: "tos-ed-group" });
@@ -835,6 +865,7 @@ class TradeEditModal extends Modal {
           fm["進場價_Entry_Price"] = Number(entryInp.value) || 0;
           fm["Planned_SL"] = Number(slInp.value) || 0;
           fm["Planned_TP"] = Number(tpInp.value) || 0;
+          fm["前方障礙_Obstacle"] = Number(obsInp.value) || 0;
           fm["出場價_Exit_Price"] = Number(exitInp.value) || 0;
           fm["獲利金額_Return_USD"] = retUsd;
           fm["手續費_Fees"] = fees;
@@ -1604,6 +1635,7 @@ class TradingOSView extends ItemView {
           entryPrice: Number(fm["進場價_Entry_Price"] || 0),
           sl: Number(fm["Planned_SL"] || 0),
           tp: Number(fm["Planned_TP"] || 0),
+          obstacle: Number(fm["前方障礙_Obstacle"] || 0),
           balance: Number(fm["帳戶餘額_Account_Balance"] || 10000),
           exitPrice: Number(fm["出場價_Exit_Price"] || 0),
           retUsd: Number(fm["獲利金額_Return_USD"] || 0),
@@ -1652,6 +1684,7 @@ class TradingOSView extends ItemView {
         entryPrice: Number(fm["進場價_Entry_Price"] || 0),
         sl: Number(fm["Planned_SL"] || 0),
         tp: Number(fm["Planned_TP"] || 0),
+        obstacle: Number(fm["前方障礙_Obstacle"] || 0),
         balance: Number(fm["帳戶餘額_Account_Balance"] || 10000),
         exitPrice: Number(fm["出場價_Exit_Price"] || 0),
         retUsd,
@@ -2497,15 +2530,25 @@ class TradingOSView extends ItemView {
     }
   }
 
-  copyIntelBriefing() {
+  copyIntelBriefing(stats = null) {
     const meta = this.getNyClockMeta();
     const todayNy = meta.ny.dateStr;
     const nowMs = Date.now();
     const todayHighs = this.intelState.calendar.filter((e) => e.nyDateStr === todayNy && isCoreCalendarEvent(e));
+    const openTrades = Array.isArray(stats?.openTrades) ? stats.openTrades : [];
+    const breakerLine = stats?.breakerText || "未載入（請於工作台確認 1016 狀態）";
+    const openLine = openTrades.length
+      ? openTrades.map((t) => `${t.symbol} ${t.direction} (${t.setup})`).join("、")
+      : "空手無持倉";
     const lines = [
       `# 📡 Trading OS 每日盤前簡報 (${todayNy} NY / ${meta.isDST ? "夏令 EDT" : "冬令 EST"})`,
       `- 時段狀態：${meta.activeKz}`,
       ...(meta.weekdayTips.map((t) => `- ${t}`)),
+      "",
+      "## 🛡️ 1016 風控與熔斷狀態",
+      `- 熔斷狀態：${breakerLine}`,
+      `- 本週累計：${stats && typeof stats.weekR === "number" ? `${stats.weekR >= 0 ? "+" : ""}${stats.weekR.toFixed(1)}R` : "-"}`,
+      `- 當前持倉：${openLine}`,
       "",
       "## 🔴 今日紅標數據避雷",
       ...(todayHighs.length
@@ -2520,7 +2563,7 @@ class TradingOSView extends ItemView {
       }),
     ];
     navigator.clipboard.writeText(lines.join("\n"));
-    new Notice("📋 已複製今日盤前簡報到剪貼簿！");
+    new Notice("📋 已複製今日盤前簡報（含 1016 熔斷狀態）到剪貼簿！");
   }
 
   async renderIntelTab(wrap, stats) {
@@ -2555,7 +2598,7 @@ class TradingOSView extends ItemView {
     const ctrlRight = ctrlTitle.createDiv({ cls: "tos-row" });
     this.intelSyncTimeEl = ctrlRight.createSpan({ cls: "tos-badge neutral", text: syncText });
     const btnCopy = ctrlRight.createEl("button", { cls: "tos-ghost-btn tos-sec-act-btn", text: "📋 複製盤前簡報" });
-    btnCopy.onclick = () => this.copyIntelBriefing();
+    btnCopy.onclick = () => this.copyIntelBriefing(stats);
 
     const tipsList = ctrl.createDiv({ cls: "tos-intel-tip-list" });
     for (const t of meta.weekdayTips) {
