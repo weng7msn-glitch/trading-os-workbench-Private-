@@ -4647,6 +4647,15 @@ button.tos-video-chip.is-active {
   white-space: nowrap;
 }
 
+.tos-kanban-px-right {
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.tos-kanban-px-right .tos-kanban-hold {
+  margin-left: 0;
+}
+
 .tos-kanban-disc-row {
   gap: 5px;
   justify-content: flex-start;

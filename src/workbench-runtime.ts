@@ -4268,8 +4268,8 @@ class TradingOSView extends ItemView {
 
         if (this.kanbanCompact) continue;
 
-        // 第 4 行：左側 價位軌跡 (進 → 出) ｜ 右側 ⏱️ 持倉時間（整行懸停皆可看 SL/TP/障礙）
-        const pxRow = card.createDiv({ cls: "tos-kanban-top" });
+        // 第 4 行：價位軌跡 (進 → 出) ＋ ⏱️ 持倉時間（靠右對齊，整行懸停皆可看 SL/TP/障礙）
+        const pxRow = card.createDiv({ cls: "tos-kanban-top tos-kanban-px-right" });
         const priceInfo = t.isOpen
           ? `進 ${t.entryPrice || "-"} ｜ SL ${t.sl || "-"} ｜ TP ${t.tp || "-"}`
           : `進 ${t.entryPrice || "-"} → 出 ${t.exitPrice || "-"}`;
