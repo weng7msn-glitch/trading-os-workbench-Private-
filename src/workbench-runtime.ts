@@ -714,10 +714,10 @@ class TradeEditModal extends Modal {
     tpInp.step = "any";
     tpInp.value = String(this.trade.tp || 0);
 
-    const obsInp = addField(g2, "前方障礙 (1:1.2 選填)", document.createElement("input"));
+    const obsInp = addField(g2, "前方阻力 / 支撐價位", document.createElement("input"));
     obsInp.type = "number";
     obsInp.step = "any";
-    obsInp.placeholder = "最近障礙價位";
+    obsInp.placeholder = "例：前高低或 Pivot 價（選填）";
     obsInp.value = this.trade.obstacle ? String(this.trade.obstacle) : "";
 
     const updateObsPreview = () => {
@@ -729,11 +729,11 @@ class TradeEditModal extends Modal {
         const obsR = Math.abs(ob - en) / riskDist;
         obsPreviewBadge.textContent =
           obsR >= 1.2
-            ? `✅ 保本空間 ${obsR.toFixed(2)}R (≥1.2R)`
-            : `⚠️ 障礙過近 ${obsR.toFixed(2)}R (<1.2R)`;
+            ? `✅ 距障礙 ${obsR.toFixed(2)}R（夠空間推 BE）`
+            : `⚠️ 距障礙僅 ${obsR.toFixed(2)}R（未達 1.2R，小心撞牆）`;
         obsPreviewBadge.className = `tos-badge ${obsR >= 1.2 ? "ok" : "warn"}`;
       } else {
-        obsPreviewBadge.textContent = "填寫障礙價可檢核 1:1.2 保本空間";
+        obsPreviewBadge.textContent = "填前方阻力/支撐價，確認夠不夠空間推 BE";
         obsPreviewBadge.className = "tos-badge neutral";
       }
     };
@@ -1077,10 +1077,10 @@ class PreTradeCreateModal extends Modal {
     tpInp.step = "any";
     tpInp.placeholder = "輸入止盈價";
 
-    const obsInp = addField(g2, "前方障礙 (1:1.2)", document.createElement("input"));
+    const obsInp = addField(g2, "前方阻力 / 支撐價位", document.createElement("input"));
     obsInp.type = "number";
     obsInp.step = "any";
-    obsInp.placeholder = "最近障礙價位（選填）";
+    obsInp.placeholder = "例：前高低或 Pivot 價（選填）";
 
     const pipStep = this.preset.pipStep || 0.1;
     const dec = this.preset.dec ?? 2;
@@ -1105,17 +1105,20 @@ class PreTradeCreateModal extends Modal {
       if (en > 0 && riskDist > 0 && tp > 0) {
         const rr = Math.abs(tp - en) / riskDist;
         rrBadge.textContent = rr >= 3 ? `✅ 盈虧比 ${rr.toFixed(2)}R (≥3R)` : `⚠️ 盈虧比 ${rr.toFixed(2)}R (<3R)`;
-        rrBadge.className = `tos-badge ${rr >= 3 ? "good" : "warn"}`;
+        rrBadge.className = `tos-badge ${rr >= 3 ? "ok" : "warn"}`;
       } else {
         rrBadge.textContent = "請輸入 Entry / SL / TP";
         rrBadge.className = "tos-badge neutral";
       }
       if (en > 0 && riskDist > 0 && ob > 0) {
         const obsR = Math.abs(ob - en) / riskDist;
-        obsBadge.textContent = obsR >= 1.2 ? `✅ 保本空間 ${obsR.toFixed(2)}R (≥1.2R)` : `⚠️ 障礙過近 ${obsR.toFixed(2)}R (<1.2R)`;
+        obsBadge.textContent =
+          obsR >= 1.2
+            ? `✅ 距障礙 ${obsR.toFixed(2)}R（夠空間推 BE）`
+            : `⚠️ 距障礙僅 ${obsR.toFixed(2)}R（未達 1.2R，小心撞牆）`;
         obsBadge.className = `tos-badge ${obsR >= 1.2 ? "ok" : "warn"}`;
       } else {
-        obsBadge.textContent = "填障礙價可驗 1:1.2 保本空間";
+        obsBadge.textContent = "填前方阻力/支撐價，確認夠不夠空間推 BE";
         obsBadge.className = "tos-badge neutral";
       }
     };
@@ -3573,8 +3576,8 @@ class TradingOSView extends ItemView {
         it.createSpan({ cls: "tos-rstrip-v", text: v });
       };
       if (curStrat.id === "reversion") {
-        addWidePill("1:1 砍半 (-0.5R)", slPips > 0 ? `+${slPips.toFixed(1)} 點` : "-", "risk");
-        addWidePill("基準目標 1:3R", slPips > 0 ? `+${(slPips * 3).toFixed(1)} 點 (+$${(riskUsd * 3).toFixed(0)})` : "-", "target");
+        addWidePill("浮盈 +1R 止損砍半", slPips > 0 ? `+${slPips.toFixed(1)} 點（縮至 -0.5R）` : "-", "risk");
+        addWidePill("目標 1:3R 止盈", slPips > 0 ? `+${(slPips * 3).toFixed(1)} 點 (+$${(riskUsd * 3).toFixed(0)})` : "-", "target");
         rRuleNote.textContent = "📌 觸首個 Pivot 推 BE・動能回流嚴禁提前部分平倉";
       } else if (curStrat.id === "squeeze") {
         addWidePill("+1.2R 減倉 25%", slPips > 0 ? `+${(slPips * 1.2).toFixed(1)} 點 (鎖 +$${(riskUsd * 0.3).toFixed(0)})` : "-", "risk");
