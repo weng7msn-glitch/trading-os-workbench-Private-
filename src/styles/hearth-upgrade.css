@@ -4620,15 +4620,3 @@ button.tos-video-chip.is-active {
   color: var(--text-normal) !important;
   opacity: 1 !important;
 }
-
-.tos-kanban-px-row {
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.tos-kanban-flags {
-  margin-left: auto;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 4px;
-}

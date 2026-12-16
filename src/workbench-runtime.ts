@@ -4231,19 +4231,23 @@ class TradingOSView extends ItemView {
 
         if (this.kanbanCompact) continue;
 
-        // 第 3 行：左側 價位軌跡 (進 → 出) ｜ 右側 BE / -0.5R / 2K撤 / 過夜減半
-        const pxRow = card.createDiv({ cls: "tos-kanban-top tos-kanban-px-row" });
+        // 第 4 行：價位軌跡 (進 → 出)
+        const pxRow = card.createDiv({ cls: "tos-kanban-top" });
         const priceInfo = t.isOpen
           ? `進 ${t.entryPrice || "-"} ｜ SL ${t.sl || "-"} ｜ TP ${t.tp || "-"}`
           : `進 ${t.entryPrice || "-"} → 出 ${t.exitPrice || "-"}`;
         pxRow.createSpan({ cls: "tos-kanban-px", text: priceInfo });
-        const pxRight = pxRow.createDiv({ cls: "tos-row tos-kanban-flags" });
-        if (t.be) pxRight.createSpan({ cls: "tos-ktag is-ok", text: "BE" });
-        if (t.halfRisk) pxRight.createSpan({ cls: "tos-ktag is-warn", text: "-0.5R" });
-        if (t.cancel2k) pxRight.createSpan({ cls: "tos-ktag", text: "2K撤" });
-        if (t.overnightHalf) pxRight.createSpan({ cls: "tos-ktag is-ok", text: "過夜減半" });
 
-        // 第 4 行：膠囊標籤（策略 · 評級 · 手數）
+        // 第 5 行：風控紀律徽章（BE / -0.5R / 2K撤 / 過夜減半，獨立一行靠左對齊）
+        if (t.be || t.halfRisk || t.cancel2k || t.overnightHalf) {
+          const discRow = card.createDiv({ cls: "tos-kanban-tags" });
+          if (t.be) discRow.createSpan({ cls: "tos-ktag is-ok", text: "BE" });
+          if (t.halfRisk) discRow.createSpan({ cls: "tos-ktag is-warn", text: "-0.5R" });
+          if (t.cancel2k) discRow.createSpan({ cls: "tos-ktag", text: "2K撤" });
+          if (t.overnightHalf) discRow.createSpan({ cls: "tos-ktag is-ok", text: "過夜減半" });
+        }
+
+        // 第 6 行：膠囊標籤（策略 · 評級 · 手數）
         const tagsRow = card.createDiv({ cls: "tos-kanban-tags" });
         if (t.setup && t.setup !== "-") tagsRow.createSpan({ cls: "tos-ktag", text: t.setup });
         if (t.grade && t.grade !== "-") tagsRow.createSpan({ cls: "tos-ktag", text: t.grade });
