@@ -300,6 +300,7 @@ button.tos-btn-finish {
   border: 1px solid color-mix(in srgb, var(--tos-cyan) 60%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tos-cyan) 12%, transparent);
   font-weight: 600;
+  cursor: pointer;
   transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -3904,6 +3905,7 @@ body.theme-light {
 .tos-sizer-actions button {
   width: 100%;
   justify-content: center;
+  cursor: pointer;
 }
 
 /* 策略聖經：鐵律橫幅互動鈕 ＋ 純淨速查條 */

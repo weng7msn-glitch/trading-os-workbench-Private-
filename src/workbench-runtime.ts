@@ -3628,19 +3628,6 @@ class TradingOSView extends ItemView {
       addWidePill(sg.leftLabel, leftVal, "risk");
       addWidePill(sg.rightLabel, rightVal, "target");
       rRuleNote.textContent = sg.ruleNote;
-      rRuleNote.title = "點擊編輯管理點位與鐵律文字";
-      rRuleNote.style.cursor = "pointer";
-      rRuleNote.onclick = () => {
-        this.openUnifiedEditor({
-          mode: "card",
-          tabId: "ops",
-          cardId: "ops_sizer",
-          cardLabel: "🧮 手數試算",
-          titleKey: "card_sizer",
-          editorSection: "ops_sizer",
-          activeStrategyId: this.activeStrategyId,
-        });
-      };
     };
 
     copyLotBtn.onclick = async () => {
