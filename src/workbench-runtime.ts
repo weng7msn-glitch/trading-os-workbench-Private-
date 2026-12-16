@@ -3628,6 +3628,9 @@ class TradingOSView extends ItemView {
             ...stratChecks.map((c) => ({ title: c.title || stripRich(c.txt), desc: stripRich(c.txt) })),
           ];
           await this.createCard("trade", { ...payload, gateLines });
+          for (const item of ACTIVE_CONSTITUTION) this.lawChecks[item.key] = false;
+          this.strategyChecks[curStrat.id] = {};
+          this.render(false);
         }
       ).open();
     };
