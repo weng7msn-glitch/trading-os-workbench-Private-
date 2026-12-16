@@ -890,6 +890,26 @@ class TradeEditModal extends Modal {
           }
         });
 
+        await this.app.vault.process(this.trade.file, (text) => {
+          let out = text;
+          const markHalf = cbHalf.checked ? "✅" : "⬜";
+          const markBe = cbBe.checked ? "✅" : "⬜";
+          out = out.replace(/^- (?:\[[xX ]\]|✅|⬜) (\*\*減半 `-0\.5R`\*\*)/m, `- ${markHalf} $1`);
+          out = out.replace(/^- (?:\[[xX ]\]|✅|⬜) (\*\*推平保 `BE`\*\*)/m, `- ${markBe} $1`);
+          const pickedErr = vacChecks.filter((x) => x.cb.checked).map((x) => `#${x.tag}`);
+          const outcomeText = [
+            oc,
+            gradeSel.value ? `評級 ${gradeSel.value}` : "",
+            pickedErr.length ? pickedErr.join(" ") : "",
+          ].filter(Boolean).join(" ｜ ");
+          out = out.replace(/^(- \*\*出場方式／評級\*\*：).*$/m, `$1 ${outcomeText}`);
+          const cleanNotes = notesInp.value.trim().replace(/^(?:📌|💊|💉)\s*/, "");
+          if (cleanNotes) {
+            out = out.replace(/^(- \*\*最核心 1 句教訓\*\*：).*$/m, `$1 ${cleanNotes}`);
+          }
+          return out;
+        });
+
         await new Promise((resolve) => {
           let settled = false;
           const finish = () => {
@@ -2157,7 +2177,7 @@ class TradingOSView extends ItemView {
           .replace(/前方障礙_Obstacle:\s*[^\r\n]*/, `前方障礙_Obstacle: ${opts.obstacle ?? 0}`);
 
         if (opts.l0Passed) {
-          content = content.replace(/^- \[ \] (\*\*【是非 \d+】)/gm, "- [x] $1");
+          content = content.replace(/^- (?:\[ \]|⬜) (\*\*【是非 \d+】)/gm, "- ✅ $1");
         }
         const summaryParts = [opts.d1Note, opts.h4Note, opts.m5Note].filter(Boolean);
         if (summaryParts.length) {
@@ -2172,6 +2192,10 @@ class TradingOSView extends ItemView {
         setMdLine("- ", "D1 偏向", opts.d1Note);
         setMdLine("- ", "4H / 1H 結構與 EMA 50", opts.h4Note);
         setMdLine("- ", "5M / 1H 入場觸發點", opts.m5Note);
+        if (opts.tp && opts.sl) {
+          const tpSlNote = `TP ${opts.tp}${opts.obstacle ? `（障礙 ${opts.obstacle} 前）` : ""} ／ SL ${opts.sl}`;
+          setMdLine("- ", "止盈／止損依據", tpSlNote);
+        }
         setMdLine("1\\. ", "最大潛在盲點 1", opts.devilNote);
       } else {
         content = `---\ntype: trade-log\nstatus: open\n商品_Symbol: ${sym}\n市場_Market: ${market}\n交易策略_Setup: ${defaultSetup}\n交易時段_Session: ${curSession}\n開倉時間_Open_Trade: ${nowTime}\nLot_Size: ${calcLots}\n風險_Risk_Pct: ${this.calcState.riskPct}\n帳戶餘額_Account_Balance: ${this.calcState.balance}\n---\n# ${code}\n`;
