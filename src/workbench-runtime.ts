@@ -3867,8 +3867,6 @@ class TradingOSView extends ItemView {
         this.render(false);
       };
     }
-    const newTradeBtn = rBtns.createEl("button", { text: "＋ 新增交易單" });
-    newTradeBtn.onclick = () => this.createCard("trade");
 
     const ledgerBar = recentCard.createDiv({ cls: "tos-ledger-bar" });
     if (this.ledgerDisplayMode === "table") {
@@ -3956,7 +3954,7 @@ class TradingOSView extends ItemView {
       recentCard.createDiv({
         cls: "tos-alert-box",
         text: allRecords.length === 0
-          ? "尚無交易紀錄，可點擊右上角「＋ 新增交易單」建立首筆交易。"
+          ? "尚無交易紀錄，請由「⚔️ 今日作戰」通過 7/7 閘門後「📝 帶入建交易卡」。"
           : "目前篩選條件下沒有符合的交易紀錄。",
       });
     } else {
