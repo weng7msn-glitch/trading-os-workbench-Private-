@@ -5209,10 +5209,7 @@ class TradingOSView extends ItemView {
         need: openCount > 0
           ? `已結算 ${stats.tradeCount} · 持倉 ${openCount}｜PF > ${g.pfTarget}（現 ${pfNow.toFixed(2)}）`
           : `${g.tradeGoal} 筆結算＋PF > ${g.pfTarget}（現 ${pfNow.toFixed(2)}）`,
-        run: () => {
-          this.activeTab = "ops";
-          this.render(false);
-        },
+        run: () => this.createCard("trade"),
       },
       { step: "05", key: "live", name: "微型真倉", cur: g3Ok ? 1 : 0, goal: 1, unit: "關", ok: false, need: "微型真倉實測 +15R", run: () => this.openNotePath("01_我的交易憲法與SOP/3_頂級交易員養成SOP.md") },
     ];
