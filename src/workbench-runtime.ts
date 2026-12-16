@@ -4189,12 +4189,46 @@ class TradingOSView extends ItemView {
         const isBadTrade = !t.isOpen && !t.compliant;
         const card = colEl.createDiv({ cls: "tos-kanban-item" });
 
-        // 第 0 行：左側 單號日期 (26_12_04_004) ｜ 右側 📷缺進/出（左）＋ ✏️ 結算 / 編輯按鈕（右）
+        // 第 0 行：左側 單號日期 (26_12_04_004) ｜ 右側 LONG / SHORT ＋ ✏️ 結算 / 編輯按鈕
         const dtFallback = ((t.isOpen ? t.openStr : t.closeStr) || "").slice(2, 10).replace(/-/g, "_") || t.name;
         const row0Id = formatTradeId(t.name, dtFallback);
         const row0 = card.createDiv({ cls: "tos-kanban-top" });
         row0.createSpan({ cls: "tos-kanban-date-id", text: row0Id });
         const row0Right = row0.createDiv({ cls: "tos-row tos-kanban-row0-right" });
+        const dirUpper = String(t.direction || "").toUpperCase();
+        const isLongDir = dirUpper.includes("LONG");
+        const isShortDir = dirUpper.includes("SHORT");
+        row0Right.createSpan({
+          cls: `tos-dir-tag ${isLongDir ? "is-long" : isShortDir ? "is-short" : ""}`,
+          text: dirUpper || "-",
+        });
+        const editBtn = row0Right.createEl("button", { cls: "tos-kanban-edit-btn", text: "✏️", title: "結算 / 編輯" });
+        editBtn.onclick = () => openEdit(t);
+
+        // 第 1 行：先英文後中文商品名（點擊開原檔）
+        const symMeta = symMetaLookup[t.symbol];
+        const symTitle = symMeta
+          ? `${t.symbol} ${symMeta.label.replace(/\s*\(.*?\)/, "")}`
+          : t.symbol;
+        const symRow = card.createDiv({ cls: "tos-kanban-sym-row" });
+        const link = symRow.createSpan({ cls: "tos-mistake-link tos-kanban-sym-link", text: symTitle });
+        link.onclick = () => this.openNotePath(t.file.path);
+
+        // 第 2 行（第三行）：左側 R 倍數與淨盈虧（或 OPEN）｜ 右側 📷 缺進/出
+        const resRow = card.createDiv({ cls: "tos-kanban-r tos-kanban-r-split" });
+        const resLeft = resRow.createDiv({ cls: "tos-kanban-r-left" });
+        if (t.isOpen) {
+          resLeft.createSpan({ cls: "tos-badge open", text: "OPEN" });
+        } else {
+          const rCls = t.rVal > 0 ? "tos-txt-win" : t.rVal < 0 ? "tos-txt-loss" : "";
+          resLeft.createSpan({ cls: rCls, text: `${t.rVal >= 0 ? "+" : ""}${t.rVal.toFixed(1)}R` });
+          const roundedPnl = Math.round(t.netPnl);
+          const pnlCls = roundedPnl > 0 ? "tos-txt-win" : roundedPnl < 0 ? "tos-txt-loss" : "";
+          resLeft.createSpan({
+            cls: `tos-kanban-pnl ${pnlCls}`.trim(),
+            text: roundedPnl === 0 ? "$0" : `${roundedPnl > 0 ? "+" : "-"}$${Math.abs(roundedPnl)}`,
+          });
+        }
         const cache = this.app.metadataCache.getFileCache(t.file);
         const embeds = cache?.embeds || [];
         const headings = cache?.headings || [];
@@ -4226,42 +4260,8 @@ class TradingOSView extends ItemView {
           missShotTitle = "尚未貼入「出場截圖」（入場圖已貼）";
         }
         if (missShotText) {
-          row0Right.createSpan({ cls: "tos-kanban-miss-shot", text: missShotText, title: missShotTitle });
+          resRow.createSpan({ cls: "tos-kanban-miss-shot", text: missShotText, title: missShotTitle });
         }
-        const editBtn = row0Right.createEl("button", { cls: "tos-kanban-edit-btn", text: "✏️", title: "結算 / 編輯" });
-        editBtn.onclick = () => openEdit(t);
-
-        // 第 1 行：先英文後中文商品名（點擊開原檔）
-        const symMeta = symMetaLookup[t.symbol];
-        const symTitle = symMeta
-          ? `${t.symbol} ${symMeta.label.replace(/\s*\(.*?\)/, "")}`
-          : t.symbol;
-        const symRow = card.createDiv({ cls: "tos-kanban-sym-row" });
-        const link = symRow.createSpan({ cls: "tos-mistake-link tos-kanban-sym-link", text: symTitle });
-        link.onclick = () => this.openNotePath(t.file.path);
-
-        // 第 2 行（第三行）：左側 R 倍數與淨盈虧（或 OPEN）｜ 右側 LONG / SHORT / 空
-        const resRow = card.createDiv({ cls: "tos-kanban-r tos-kanban-r-split" });
-        const resLeft = resRow.createDiv({ cls: "tos-kanban-r-left" });
-        if (t.isOpen) {
-          resLeft.createSpan({ cls: "tos-badge open", text: "OPEN" });
-        } else {
-          const rCls = t.rVal > 0 ? "tos-txt-win" : t.rVal < 0 ? "tos-txt-loss" : "";
-          resLeft.createSpan({ cls: rCls, text: `${t.rVal >= 0 ? "+" : ""}${t.rVal.toFixed(1)}R` });
-          const roundedPnl = Math.round(t.netPnl);
-          const pnlCls = roundedPnl > 0 ? "tos-txt-win" : roundedPnl < 0 ? "tos-txt-loss" : "";
-          resLeft.createSpan({
-            cls: `tos-kanban-pnl ${pnlCls}`.trim(),
-            text: roundedPnl === 0 ? "$0" : `${roundedPnl > 0 ? "+" : "-"}$${Math.abs(roundedPnl)}`,
-          });
-        }
-        const dirUpper = String(t.direction || "").toUpperCase();
-        const isLongDir = dirUpper.includes("LONG");
-        const isShortDir = dirUpper.includes("SHORT");
-        resRow.createSpan({
-          cls: `tos-dir-tag ${isLongDir ? "is-long" : isShortDir ? "is-short" : ""}`,
-          text: dirUpper || "-",
-        });
 
         if (this.kanbanCompact) continue;
 
