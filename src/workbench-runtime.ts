@@ -792,8 +792,8 @@ class TradeEditModal extends Modal {
     };
     const cbBe = makeFlag("BE 保本", this.trade.be).cb;
     const cbHalf = makeFlag("-0.5R 砍半", this.trade.halfRisk).cb;
-    const cb2k = makeFlag("2K 撤單", false).cb;
-    const cbOvernight = makeFlag("過夜減半", false).cb;
+    const cb2k = makeFlag("2K 撤單", Boolean(this.trade.cancel2k)).cb;
+    const cbOvernight = makeFlag("過夜減半", Boolean(this.trade.overnightHalf)).cb;
     const compFlag = makeFlag("行為合規", this.trade.compliant);
     const cbComp = compFlag.cb;
 
@@ -889,6 +889,8 @@ class TradeEditModal extends Modal {
           const pickedErr = vacChecks.filter((x) => x.cb.checked).map((x) => x.tag);
           fm["平價保護_BE"] = cbBe.checked;
           fm["風險砍半_Half_Risk"] = cbHalf.checked;
+          fm["2K撤單_2K_Cancel"] = cb2k.checked;
+          fm["過夜減半_Overnight_Half"] = cbOvernight.checked;
           fm["行為合規_Compliant"] = pickedErr.length > 0 ? false : cbComp.checked;
           const rawNotes = notesInp.value.trim();
           const cleanNotes = rawNotes.replace(/^(?:📌|💊|💉)\s*/, "");
@@ -1864,6 +1866,8 @@ class TradingOSView extends ItemView {
           netPnl: 0,
           halfRisk: Boolean(fm["風險砍半_Half_Risk"]),
           be: Boolean(fm["平價保護_BE"]),
+          cancel2k: Boolean(fm["2K撤單_2K_Cancel"]),
+          overnightHalf: Boolean(fm["過夜減半_Overnight_Half"]),
           compliant: fm["行為合規_Compliant"] !== false,
           closeStr: String(fm["開倉時間_Open_Trade"] || ""),
           isOpen: true,
@@ -1913,6 +1917,8 @@ class TradingOSView extends ItemView {
         netPnl: retUsd - fees,
         halfRisk: Boolean(fm["風險砍半_Half_Risk"]),
         be: Boolean(fm["平價保護_BE"]),
+        cancel2k: Boolean(fm["2K撤單_2K_Cancel"]),
+        overnightHalf: Boolean(fm["過夜減半_Overnight_Half"]),
         compliant,
         closeStr,
         isOpen: false,
@@ -4167,6 +4173,8 @@ class TradingOSView extends ItemView {
         const pxRight = pxRow.createDiv({ cls: "tos-row" });
         if (t.be) pxRight.createSpan({ cls: "tos-ktag is-ok", text: "BE" });
         if (t.halfRisk) pxRight.createSpan({ cls: "tos-ktag is-warn", text: "-0.5R" });
+        if (t.cancel2k) pxRight.createSpan({ cls: "tos-ktag", text: "2K撤" });
+        if (t.overnightHalf) pxRight.createSpan({ cls: "tos-ktag is-ok", text: "過夜減半" });
 
         // 第 4 行：膠囊標籤（策略 · 評級 · 手數）
         const tagsRow = card.createDiv({ cls: "tos-kanban-tags" });
@@ -4237,8 +4245,17 @@ class TradingOSView extends ItemView {
           ? "$0.0"
           : `${t.netPnl > 0 ? "+" : "-"}$${Math.abs(t.netPnl).toFixed(1)}`;
       tr.createEl("td", { cls: pnlCls, text: pnlText });
-      const flags = [t.be ? "BE" : "", t.halfRisk ? "-0.5R" : ""].filter(Boolean).join("·");
-      const discText = t.isOpen ? "⏳" : t.compliant ? `✅${flags ? ` ${flags}` : ""}` : `🚨 違紀${flags ? ` ${flags}` : ""}`;
+      const flags = [
+        t.be ? "BE" : "",
+        t.halfRisk ? "-0.5R" : "",
+        t.cancel2k ? "2K撤" : "",
+        t.overnightHalf ? "過夜減半" : "",
+      ].filter(Boolean).join("·");
+      const discText = t.isOpen
+        ? `⏳${flags ? ` ${flags}` : ""}`
+        : t.compliant
+          ? `✅${flags ? ` ${flags}` : ""}`
+          : `🚨 違紀${flags ? ` ${flags}` : ""}`;
       tr.createEl("td", { text: discText });
       const tdAct = tr.createEl("td");
       const eb = tdAct.createEl("button", { cls: "tos-icon-btn", text: "✏️", title: "編輯 / 結算" });
