@@ -1,0 +1,28 @@
+{
+  "name": "trading-os-workbench",
+  "version": "2.0.0",
+  "description": "Trading OS Workbench — 專業交易員 Obsidian 操控工作台（策略聯動・開倉閘門・獨立算倉・財經日曆・百單體檢・自由編排）",
+  "main": "main.js",
+  "scripts": {
+    "build": "node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "typecheck": "tsc --noEmit --skipLibCheck",
+    "test": "vitest run",
+    "sync:gemini": "node scripts/sync-gemini-status.mjs",
+    "release:zip": "node scripts/pack-release.mjs"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "trading",
+    "dashboard",
+    "journal"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "obsidian": "latest",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release/
+_run_*.py
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
