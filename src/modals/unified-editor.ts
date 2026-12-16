@@ -765,6 +765,7 @@ export class UnifiedEditorModal extends Modal {
         {},
         true
       );
+      this.renderSizerGuideBox(main, false);
       this.renderSymbolsList(main, false);
       this.renderVaccinesList(main, false);
       return;
@@ -1036,16 +1037,16 @@ export class UnifiedEditorModal extends Modal {
   ) {
     const grp = this.openGroup(parent, "🏁 Gate 目標數字", openDefault);
     const box = grp.body;
-    if (hintText) box.createDiv({ cls: "tos-muted", text: hintText });
-    const grid = box.createDiv({ cls: "tos-editor-grid" });
+    if (hintText) box.createDiv({ cls: "tos-ed-sizer-hint", text: hintText });
+    const grid = box.createDiv({ cls: "tos-ed-gates-grid" });
     const defs: Record<string, string> = {
-      hwGoal: "HW 張數",
-      pbGoal: "PB 張數",
-      tradeGoal: "模擬單筆數",
-      pfTarget: "PF 達標門檻",
+      hwGoal: "✍️ HW 張數目標",
+      pbGoal: "🎯 PB 張數目標",
+      tradeGoal: "📝 模擬單筆數",
+      pfTarget: "⭐ PF 達標門檻",
     };
     for (const key of keys) {
-      const cell = grid.createDiv({ cls: "tos-editor-cell" });
+      const cell = grid.createDiv({ cls: "tos-editor-cell tos-ed-gate-cell" });
       cell.createSpan({ text: defs[key] });
       const inp = cell.createEl("input", { type: "number", value: String(this.gates[key] ?? "") });
       inp.step = "any";
@@ -1057,7 +1058,7 @@ export class UnifiedEditorModal extends Modal {
   }
 
   renderSizerGuideBox(parent: HTMLElement, openDefault: boolean) {
-    const activeId = this.view?.activeStrategyId || "reversion";
+    const activeId = this.activeStrategyId || this.view?.activeStrategyId || "reversion";
     const st = (this.data.strategies || []).find((x: any) => x.id === activeId) || (this.data.strategies || [])[0];
     if (!st) return;
 
@@ -1100,6 +1101,19 @@ export class UnifiedEditorModal extends Modal {
     const g = st.sizerGuide;
     const grp = this.openGroup(parent, `🎯 管理點位與鐵律文字（${st.title}）`, openDefault);
     const box = grp.body;
+    if ((this.data.strategies || []).length > 1) {
+      const sw = box.createDiv({ cls: "tos-ed-strat-tabs" });
+      for (const s of this.data.strategies) {
+        const b = sw.createEl("button", {
+          cls: `tos-studio-pill${st.id === s.id ? " is-on" : ""}`,
+          text: s.title || s.id,
+        });
+        b.onclick = () => {
+          this.activeStrategyId = s.id;
+          this.renderModal();
+        };
+      }
+    }
     box.createDiv({
       cls: "tos-ed-sizer-hint",
       text: "💡 說明模板支援 {usd} 自動代入即時試算美金（例如：最多只虧 {usd}、全平賺 {usd}）。",
@@ -1187,7 +1201,7 @@ export class UnifiedEditorModal extends Modal {
   renderVaccinesList(parent: HTMLElement, openDefault: boolean) {
     this.buildList(
       parent,
-      "💊 虧損疫苗標籤與處方",
+      "💉 虧損疫苗標籤與處方",
       ["tag", "def", "rx"],
       this.data.vaccines,
       { tag: "#錯_標籤", def: "行為定義", rx: "疫苗處方" },

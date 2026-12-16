@@ -1964,6 +1964,82 @@ body.theme-light .tos-ed-sizer-box .tos-editor-cell input {
   gap: 8px;
 }
 
+/* 全編輯模式：統一提升標籤、說明文字、輸入框與 Gate 目標卡片易讀性 */
+.tos-ed-gates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.tos-ed-gate-cell {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 85%, transparent);
+  border-left: 3px solid #38bdf8;
+  background: color-mix(in srgb, var(--background-secondary) 70%, transparent);
+  gap: 6px;
+}
+
+.tos-ed-gate-cell > span {
+  color: #e2e8f0;
+  font-weight: 700;
+  font-size: var(--tos-fs-fine);
+}
+
+body.theme-light .tos-ed-gate-cell > span {
+  color: #1e293b;
+}
+
+.tos-ed-gate-cell input {
+  width: 100%;
+  color: #f8fafc;
+  background: var(--background-primary);
+  font-weight: 700;
+}
+
+body.theme-light .tos-ed-gate-cell input {
+  color: var(--text-normal);
+}
+
+.tos-editor .tos-editor-label {
+  color: #e2e8f0;
+  font-weight: 600;
+  font-size: var(--tos-fs-fine);
+}
+
+body.theme-light .tos-editor .tos-editor-label {
+  color: #334155;
+}
+
+.tos-editor .tos-editor-field-label {
+  color: #cbd5e1;
+  font-weight: 600;
+  font-size: var(--tos-fs-fine);
+  margin-bottom: 2px;
+}
+
+body.theme-light .tos-editor .tos-editor-field-label {
+  color: #475569;
+}
+
+.tos-editor .tos-muted {
+  color: #cbd5e1;
+  font-size: var(--tos-fs-fine);
+  line-height: 1.45;
+}
+
+body.theme-light .tos-editor .tos-muted {
+  color: #475569;
+}
+
+.tos-editor :is(input[type="text"], input[type="number"], textarea, select.tos-select) {
+  color: #f8fafc;
+}
+
+body.theme-light .tos-editor :is(input[type="text"], input[type="number"], textarea, select.tos-select) {
+  color: var(--text-normal);
+}
+
 /* 策略聖經：進場硬標準與否決紅線視覺精緻化 */
 .tos-sec-title.tos-sec-title-split {
   display: flex;
