@@ -1100,11 +1100,13 @@ export class UnifiedEditorModal extends Modal {
     const g = st.sizerGuide;
     const grp = this.openGroup(parent, `🎯 管理點位與鐵律文字（${st.title}）`, openDefault);
     const box = grp.body;
-    box.createDiv({ cls: "tos-muted", text: "說明欄支援 {usd} 自動代入即時試算美金（例如：損縮半 {usd}、獲利 {usd}）。" });
+    box.createDiv({
+      cls: "tos-ed-sizer-hint",
+      text: "💡 說明模板支援 {usd} 自動代入即時試算美金（例如：最多只虧 {usd}、全平賺 {usd}）。",
+    });
 
-    const grid = box.createDiv({ cls: "tos-editor-grid" });
-    const addField = (label: string, key: string, isNum = false) => {
-      const cell = grid.createDiv({ cls: "tos-editor-cell" });
+    const addField = (host: HTMLElement, label: string, key: string, isNum = false) => {
+      const cell = host.createDiv({ cls: "tos-editor-cell" });
       cell.createSpan({ text: label });
       const inp = cell.createEl("input", {
         type: isNum ? "number" : "text",
@@ -1117,16 +1119,25 @@ export class UnifiedEditorModal extends Modal {
       };
     };
 
-    addField("左格標題", "leftLabel");
-    addField("左格觸發倍率 (R)", "leftR", true);
-    addField("左格美金係數 (例 -0.5 / 0.3)", "leftRiskMult", true);
-    addField("左格說明模板", "leftDesc");
-    addField("右格標題", "rightLabel");
-    addField("右格目標倍率 (R)", "rightR", true);
-    addField("右格說明模板", "rightDesc");
+    const cols = box.createDiv({ cls: "tos-ed-sizer-cols" });
 
-    const noteCell = box.createDiv({ cls: "tos-editor-cell", attr: { style: "margin-top:8px;" } });
-    noteCell.createSpan({ text: "底部鐵律文字" });
+    const leftBox = cols.createDiv({ cls: "tos-ed-sizer-box is-risk" });
+    leftBox.createDiv({ cls: "tos-ed-sizer-box-hdr", text: "🛡️ 左格：風控／減半點位" });
+    addField(leftBox, "左格標題", "leftLabel");
+    const leftNumRow = leftBox.createDiv({ cls: "tos-ed-sizer-num-row" });
+    addField(leftNumRow, "觸發倍率 (R)", "leftR", true);
+    addField(leftNumRow, "美金係數 (例 -0.5 / 0.3)", "leftRiskMult", true);
+    addField(leftBox, "左格說明模板", "leftDesc");
+
+    const rightBox = cols.createDiv({ cls: "tos-ed-sizer-box is-target" });
+    rightBox.createDiv({ cls: "tos-ed-sizer-box-hdr", text: "🎯 右格：止盈／目標點位" });
+    addField(rightBox, "右格標題", "rightLabel");
+    addField(rightBox, "目標倍率 (R)", "rightR", true);
+    addField(rightBox, "右格說明模板", "rightDesc");
+
+    const ruleBox = box.createDiv({ cls: "tos-ed-sizer-box is-rule" });
+    ruleBox.createDiv({ cls: "tos-ed-sizer-box-hdr", text: "📌 底部執行鐵律文字" });
+    const noteCell = ruleBox.createDiv({ cls: "tos-editor-cell" });
     const noteInp = noteCell.createEl("input", { type: "text", value: String(g.ruleNote ?? base.ruleNote ?? "") });
     noteInp.oninput = () => {
       g.ruleNote = noteInp.value;

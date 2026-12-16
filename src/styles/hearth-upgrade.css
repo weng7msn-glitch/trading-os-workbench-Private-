@@ -1807,91 +1807,161 @@ body.theme-light .tos-wizard-step.active {
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-item {
-  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 80%, transparent);
-  border-left-width: 3px;
+  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 78%, transparent);
+  border-left-width: 1px;
   border-left-style: solid;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--background-secondary) 75%, transparent);
+  background: color-mix(in srgb, var(--background-secondary) 68%, transparent);
   font-variant-numeric: tabular-nums;
-  padding: 9px 12px;
-  gap: 5px;
+  padding: 7px 10px;
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-k {
-  font-size: var(--tos-fs-fine);
+  font-size: var(--tos-fs-micro);
   font-weight: 700;
-  color: var(--text-muted);
-  line-height: 1.35;
+  color: var(--tos-text-dim);
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-v {
   font-size: var(--tos-fs-body);
   font-weight: 700;
-  color: #f8fafc;
-  line-height: 1.4;
-}
-
-.theme-light .tos-sizer-rstrip-2 .tos-rstrip-v {
   color: var(--text-normal);
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-item.is-risk {
-  border-left-color: #38bdf8;
-  background: color-mix(in srgb, #38bdf8 8%, var(--background-secondary));
-}
-
-.tos-sizer-rstrip-2 .tos-rstrip-item.is-risk .tos-rstrip-k {
-  color: #7dd3fc;
-}
-
-.theme-light .tos-sizer-rstrip-2 .tos-rstrip-item.is-risk .tos-rstrip-k {
-  color: #0369a1;
+  border-left-color: var(--tos-cyan);
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-item.is-target {
-  border-left-color: #34d399;
-  background: color-mix(in srgb, #34d399 8%, var(--background-secondary));
-}
-
-.tos-sizer-rstrip-2 .tos-rstrip-item.is-target .tos-rstrip-k {
-  color: #6ee7b7;
-}
-
-.theme-light .tos-sizer-rstrip-2 .tos-rstrip-item.is-target .tos-rstrip-k {
-  color: #047857;
+  border-left-color: var(--tos-accent-green);
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-item.is-target .tos-rstrip-v {
-  color: #d1fae5;
+  color: var(--tos-title-green);
 }
 
 .theme-light .tos-sizer-rstrip-2 .tos-rstrip-item.is-target .tos-rstrip-v {
-  color: #065f46;
+  color: var(--tos-title-green-light);
 }
 
 .tos-sizer-rule-note {
-  border: 1px solid color-mix(in srgb, #f87171 28%, var(--background-modifier-border));
-  border-left: 3px solid #f87171;
-  border-radius: 8px;
-  background: rgba(248, 113, 113, 0.1);
-  color: #fee2e2;
-  font-size: var(--tos-fs-body);
+  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 78%, transparent);
+  border-left: 1px solid var(--tos-red);
+  background: color-mix(in srgb, var(--tos-red) 4%, transparent);
+  color: color-mix(in srgb, var(--text-normal) 88%, transparent);
+  font-size: var(--tos-fs-fine);
   font-weight: 600;
+  padding: 7px 10px;
+}
+
+/* 編輯模式：管理點位與鐵律文字（分區高對比易讀排版） */
+.tos-ed-sizer-hint {
+  font-size: var(--tos-fs-fine);
+  color: #cbd5e1;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
   line-height: 1.45;
-  padding: 9px 12px;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.tos-sizer-rule-note:hover {
-  background: rgba(248, 113, 113, 0.16);
-  border-color: color-mix(in srgb, #f87171 50%, var(--background-modifier-border));
+body.theme-light .tos-ed-sizer-hint {
+  color: #1e293b;
+  background: rgba(2, 132, 199, 0.06);
+  border-color: rgba(2, 132, 199, 0.25);
 }
 
-.theme-light .tos-sizer-rule-note {
-  border-color: color-mix(in srgb, #dc2626 28%, var(--background-modifier-border));
-  border-left-color: #dc2626;
-  background: rgba(220, 38, 38, 0.06);
-  color: #991b1b;
+.tos-ed-sizer-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .tos-ed-sizer-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tos-ed-sizer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 85%, transparent);
+  border-left-width: 3px;
+  background: color-mix(in srgb, var(--background-secondary) 70%, transparent);
+}
+
+.tos-ed-sizer-box.is-risk {
+  border-left-color: #38bdf8;
+}
+
+.tos-ed-sizer-box.is-target {
+  border-left-color: #34d399;
+}
+
+.tos-ed-sizer-box.is-rule {
+  margin-top: 10px;
+  border-left-color: #f87171;
+}
+
+.tos-ed-sizer-box-hdr {
+  font-size: var(--tos-fs-body);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tos-ed-sizer-box.is-risk .tos-ed-sizer-box-hdr {
+  color: #7dd3fc;
+}
+
+body.theme-light .tos-ed-sizer-box.is-risk .tos-ed-sizer-box-hdr {
+  color: #0369a1;
+}
+
+.tos-ed-sizer-box.is-target .tos-ed-sizer-box-hdr {
+  color: #6ee7b7;
+}
+
+body.theme-light .tos-ed-sizer-box.is-target .tos-ed-sizer-box-hdr {
+  color: #047857;
+}
+
+.tos-ed-sizer-box.is-rule .tos-ed-sizer-box-hdr {
+  color: #fca5a5;
+}
+
+body.theme-light .tos-ed-sizer-box.is-rule .tos-ed-sizer-box-hdr {
+  color: #b91c1c;
+}
+
+.tos-ed-sizer-box .tos-editor-cell > span {
+  color: #e2e8f0;
+  font-weight: 600;
+  font-size: var(--tos-fs-fine);
+}
+
+body.theme-light .tos-ed-sizer-box .tos-editor-cell > span {
+  color: #334155;
+}
+
+.tos-ed-sizer-box .tos-editor-cell input {
+  width: 100%;
+  color: #f8fafc;
+  background: var(--background-primary);
+  border-color: color-mix(in srgb, var(--background-modifier-border) 95%, transparent);
+}
+
+body.theme-light .tos-ed-sizer-box .tos-editor-cell input {
+  color: var(--text-normal);
+}
+
+.tos-ed-sizer-num-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 /* 策略聖經：進場硬標準與否決紅線視覺精緻化 */
