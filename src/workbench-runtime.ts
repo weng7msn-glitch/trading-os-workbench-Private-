@@ -2275,11 +2275,6 @@ class TradingOSView extends ItemView {
             content = content.replace(/^- (?:\[ \]|⬜) (\*\*)/gm, "- [x] $1");
           }
         }
-        const summaryParts = [opts.d1Note, opts.h4Note, opts.m5Note].filter(Boolean);
-        if (summaryParts.length) {
-          const joined = summaryParts.join("｜").replace(/"/g, "'");
-          content = content.replace(/Notes_備註:\s*[^\r\n]*/, `Notes_備註: "💉 ${joined}"`);
-        }
         const setMdLine = (prefix, label, val) => {
           if (!val) return;
           const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
