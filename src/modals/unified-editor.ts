@@ -525,6 +525,7 @@ export class UnifiedEditorModal extends Modal {
         this.renderStrategyChecksList(body, curStrat, `📐 現行策略專屬題（${curStrat.title}）`, true);
       }
     } else if (sec === "ops_sizer") {
+      this.renderSizerGuideBox(body, true);
       this.renderSymbolsList(body, true);
     } else if (sec === "intel_tz" || sec === "ledger_tz") {
       this.renderTimezoneBox(
@@ -1053,6 +1054,84 @@ export class UnifiedEditorModal extends Modal {
         this.markDirty();
       };
     }
+  }
+
+  renderSizerGuideBox(parent: HTMLElement, openDefault: boolean) {
+    const activeId = this.view?.activeStrategyId || "reversion";
+    const st = (this.data.strategies || []).find((x: any) => x.id === activeId) || (this.data.strategies || [])[0];
+    if (!st) return;
+
+    const defaultsByStrat: Record<string, any> = {
+      reversion: {
+        leftLabel: "浮盈 +1R 止損砍半",
+        leftR: 1,
+        leftRiskMult: -0.5,
+        leftDesc: "損縮半 {usd}",
+        rightLabel: "目標 1:3R 止盈",
+        rightR: 3,
+        rightDesc: "獲利 {usd}",
+        ruleNote: "📌 觸首個 Pivot 推 BE・動能回流嚴禁提前部分平倉",
+      },
+      squeeze: {
+        leftLabel: "+1.2R 減倉 25%",
+        leftR: 1.2,
+        leftRiskMult: 0.3,
+        leftDesc: "鎖利 {usd}",
+        rightLabel: "4R 斐波鎖 75%",
+        rightR: 4,
+        rightDesc: "獲利 {usd}",
+        ruleNote: "📌 0721 收盤掛 Limit 逾 2 根 K 或先觸 1.2R 立即撤單",
+      },
+      v7: {
+        leftLabel: "安全損門檻 1:1.3R",
+        leftR: 1.3,
+        leftRiskMult: 1.3,
+        leftDesc: "獲利 {usd}",
+        rightLabel: "底線 1:2R / 1:3R",
+        rightR: 3,
+        rightDesc: "獲利 {usd}",
+        ruleNote: "📌 結構外側留呼吸空間・嚴禁箱體中軸內耗",
+      },
+    };
+    const base = defaultsByStrat[st.id] || defaultsByStrat.reversion;
+    if (!st.sizerGuide || typeof st.sizerGuide !== "object") {
+      st.sizerGuide = { ...base };
+    }
+    const g = st.sizerGuide;
+    const grp = this.openGroup(parent, `🎯 管理點位與鐵律文字（${st.title}）`, openDefault);
+    const box = grp.body;
+    box.createDiv({ cls: "tos-muted", text: "說明欄支援 {usd} 自動代入即時試算美金（例如：損縮半 {usd}、獲利 {usd}）。" });
+
+    const grid = box.createDiv({ cls: "tos-editor-grid" });
+    const addField = (label: string, key: string, isNum = false) => {
+      const cell = grid.createDiv({ cls: "tos-editor-cell" });
+      cell.createSpan({ text: label });
+      const inp = cell.createEl("input", {
+        type: isNum ? "number" : "text",
+        value: String(g[key] ?? base[key] ?? ""),
+      });
+      if (isNum) inp.step = "any";
+      inp.oninput = () => {
+        g[key] = isNum ? (Number(inp.value) || 0) : inp.value;
+        this.markDirty();
+      };
+    };
+
+    addField("左格標題", "leftLabel");
+    addField("左格觸發倍率 (R)", "leftR", true);
+    addField("左格美金係數 (例 -0.5 / 0.3)", "leftRiskMult", true);
+    addField("左格說明模板", "leftDesc");
+    addField("右格標題", "rightLabel");
+    addField("右格目標倍率 (R)", "rightR", true);
+    addField("右格說明模板", "rightDesc");
+
+    const noteCell = box.createDiv({ cls: "tos-editor-cell", attr: { style: "margin-top:8px;" } });
+    noteCell.createSpan({ text: "底部鐵律文字" });
+    const noteInp = noteCell.createEl("input", { type: "text", value: String(g.ruleNote ?? base.ruleNote ?? "") });
+    noteInp.oninput = () => {
+      g.ruleNote = noteInp.value;
+      this.markDirty();
+    };
   }
 
   renderSymbolsList(parent: HTMLElement, openDefault: boolean) {

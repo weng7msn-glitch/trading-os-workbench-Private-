@@ -3577,19 +3577,69 @@ class TradingOSView extends ItemView {
         it.createSpan({ cls: "tos-rstrip-k", text: k });
         it.createSpan({ cls: "tos-rstrip-v", text: v });
       };
-      if (curStrat.id === "reversion") {
-        addWidePill("浮盈 +1R 止損砍半", slPips > 0 ? `+${slPips.toFixed(1)} 點（損縮半 -$${(riskUsd * 0.5).toFixed(0)}）` : "-", "risk");
-        addWidePill("目標 1:3R 止盈", slPips > 0 ? `+${(slPips * 3).toFixed(1)} 點（獲利 +$${(riskUsd * 3).toFixed(0)}）` : "-", "target");
-        rRuleNote.textContent = "📌 觸首個 Pivot 推 BE・動能回流嚴禁提前部分平倉";
-      } else if (curStrat.id === "squeeze") {
-        addWidePill("+1.2R 減倉 25%", slPips > 0 ? `+${(slPips * 1.2).toFixed(1)} 點（鎖利 +$${(riskUsd * 0.3).toFixed(0)}）` : "-", "risk");
-        addWidePill("4R 斐波鎖 75%", slPips > 0 ? `+${(slPips * 4).toFixed(1)} 點（獲利 +$${(riskUsd * 4).toFixed(0)}）` : "-", "target");
-        rRuleNote.textContent = "📌 0721 收盤掛 Limit 逾 2 根 K 或先觸 1.2R 立即撤單";
-      } else {
-        addWidePill("安全損門檻 1:1.3R", slPips > 0 ? `+${(slPips * 1.3).toFixed(1)} 點（獲利 +$${(riskUsd * 1.3).toFixed(0)}）` : "-", "risk");
-        addWidePill("底線 1:2R / 1:3R", slPips > 0 ? `+${(slPips * 2).toFixed(0)} / +${(slPips * 3).toFixed(0)} 點（獲利 +$${(riskUsd * 2).toFixed(0)} / +$${(riskUsd * 3).toFixed(0)}）` : "-", "target");
-        rRuleNote.textContent = "📌 結構外側留呼吸空間・嚴禁箱體中軸內耗";
-      }
+      const fmtSignedUsd = (v) => `${v >= 0 ? "+" : "-"}$${Math.abs(v).toFixed(0)}`;
+      const fallbackGuides = {
+        reversion: {
+          leftLabel: "浮盈 +1R 止損砍半",
+          leftR: 1,
+          leftRiskMult: -0.5,
+          leftDesc: "損縮半 {usd}",
+          rightLabel: "目標 1:3R 止盈",
+          rightR: 3,
+          rightDesc: "獲利 {usd}",
+          ruleNote: "📌 觸首個 Pivot 推 BE・動能回流嚴禁提前部分平倉",
+        },
+        squeeze: {
+          leftLabel: "+1.2R 減倉 25%",
+          leftR: 1.2,
+          leftRiskMult: 0.3,
+          leftDesc: "鎖利 {usd}",
+          rightLabel: "4R 斐波鎖 75%",
+          rightR: 4,
+          rightDesc: "獲利 {usd}",
+          ruleNote: "📌 0721 收盤掛 Limit 逾 2 根 K 或先觸 1.2R 立即撤單",
+        },
+        v7: {
+          leftLabel: "安全損門檻 1:1.3R",
+          leftR: 1.3,
+          leftRiskMult: 1.3,
+          leftDesc: "獲利 {usd}",
+          rightLabel: "底線 1:2R / 1:3R",
+          rightR: 3,
+          rightDesc: "獲利 {usd}",
+          ruleNote: "📌 結構外側留呼吸空間・嚴禁箱體中軸內耗",
+        },
+      };
+      const baseG = fallbackGuides[curStrat.id] || fallbackGuides.reversion;
+      const sg = { ...baseG, ...(curStrat.sizerGuide || {}) };
+      const leftUsdStr = fmtSignedUsd(riskUsd * (Number(sg.leftRiskMult) || 0));
+      const rightUsdStr = fmtSignedUsd(riskUsd * (Number(sg.rightR) || 0));
+      const leftNoteTxt = String(sg.leftDesc || "").replace(/\{usd\}/g, leftUsdStr);
+      const rightNoteTxt = String(sg.rightDesc || "").replace(/\{usd\}/g, rightUsdStr);
+      const leftVal = slPips > 0
+        ? `+${(slPips * (Number(sg.leftR) || 1)).toFixed(1)} 點${leftNoteTxt ? `（${leftNoteTxt}）` : ""}`
+        : "-";
+      const rightVal = slPips > 0
+        ? (curStrat.id === "v7" && !curStrat.sizerGuide?.rightDesc
+            ? `+${(slPips * 2).toFixed(0)} / +${(slPips * 3).toFixed(0)} 點（獲利 +$${(riskUsd * 2).toFixed(0)} / +$${(riskUsd * 3).toFixed(0)}）`
+            : `+${(slPips * (Number(sg.rightR) || 3)).toFixed(1)} 點${rightNoteTxt ? `（${rightNoteTxt}）` : ""}`)
+        : "-";
+      addWidePill(sg.leftLabel, leftVal, "risk");
+      addWidePill(sg.rightLabel, rightVal, "target");
+      rRuleNote.textContent = sg.ruleNote;
+      rRuleNote.title = "點擊編輯管理點位與鐵律文字";
+      rRuleNote.style.cursor = "pointer";
+      rRuleNote.onclick = () => {
+        this.openUnifiedEditor({
+          mode: "card",
+          tabId: "ops",
+          cardId: "ops_sizer",
+          cardLabel: "🧮 手數試算",
+          titleKey: "card_sizer",
+          editorSection: "ops_sizer",
+          activeStrategyId: this.activeStrategyId,
+        });
+      };
     };
 
     copyLotBtn.onclick = async () => {
