@@ -4247,13 +4247,13 @@ class TradingOSView extends ItemView {
           holdSpan.title = pxTip;
         }
 
-        // 第 5 行：風控紀律徽章（BE / -0.5R / 2K撤 / 過夜減半，視覺升級版靠左排列）
+        // 第 5 行：風控紀律徽章（BE / -0.5R / 2K撤 / 過夜減半，純文字語意色徽章）
         if (t.be || t.halfRisk || t.cancel2k || t.overnightHalf) {
           const discRow = card.createDiv({ cls: "tos-kanban-tags tos-kanban-disc-row" });
-          if (t.be) discRow.createSpan({ cls: "tos-kdisc is-be", text: "🛡️ BE" });
-          if (t.halfRisk) discRow.createSpan({ cls: "tos-kdisc is-half", text: "⚡ -0.5R" });
-          if (t.cancel2k) discRow.createSpan({ cls: "tos-kdisc is-2k", text: "⏱️ 2K撤" });
-          if (t.overnightHalf) discRow.createSpan({ cls: "tos-kdisc is-ov", text: "🌙 過夜減半" });
+          if (t.be) discRow.createSpan({ cls: "tos-kdisc is-be", text: "BE" });
+          if (t.halfRisk) discRow.createSpan({ cls: "tos-kdisc is-half", text: "-0.5R" });
+          if (t.cancel2k) discRow.createSpan({ cls: "tos-kdisc is-2k", text: "2K撤" });
+          if (t.overnightHalf) discRow.createSpan({ cls: "tos-kdisc is-ov", text: "過夜減半" });
         }
 
         // 第 6 行：膠囊標籤（策略 · 時段 · 評級 · 手數）
