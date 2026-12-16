@@ -832,72 +832,6 @@ class TradeEditModal extends Modal {
     notesInp.placeholder = "輸入檢討備註（儲存時自動加上 💉 前綴）";
     notesInp.value = this.trade.notes || "";
 
-    // 分區 5：L0 是非 1～7 強制核對 & 多時框摘要（雙向同步至 Markdown 內文）
-    const sec5 = scrollBody.createEl("details", { cls: "tos-ed-group" });
-    if (this.trade.isOpen) sec5.open = true;
-    const sec5Sum = sec5.createEl("summary", { cls: "tos-ed-group-head", attr: { style: "cursor:pointer;list-style:none;" } });
-    sec5Sum.createDiv({ cls: "tos-ed-group-title", text: "⚔️ L0 是非 1～7 & 多時框摘要（同步寫入內文）" });
-    const l0Badge = sec5Sum.createSpan({ cls: "tos-badge neutral", text: "載入中..." });
-
-    const l0Labels = [
-      { n: 1, text: "【是非 1】D1 開闊無卡位＋避紅標" },
-      { n: 2, text: "【是非 2】1H 慢回踩 EMA50＋未碰 PDH/L" },
-      { n: 3, text: "【是非 3】新三大招＋4H/1H 力竭共識" },
-      { n: 4, text: "【是非 4】≥1:1.2 保本空間＋≥1:3R" },
-      { n: 5, text: "【是非 5】5M 破結構 OB/OTE＋手數" },
-      { n: 6, text: "【是非 6】未觸 1016 熔斷＋-0.5R/BE" },
-      { n: 7, text: "【是非 7】心流清醒、零情緒衝動" },
-    ];
-    const l0Grid = sec5.createDiv({ cls: "tos-trade-vac-grid", attr: { style: "margin-top:8px;" } });
-    const l0Checks = l0Labels.map((item) => {
-      const lbl = l0Grid.createEl("label", { cls: "tos-check" });
-      const cb = lbl.createEl("input", { type: "checkbox" });
-      lbl.createSpan({ text: item.text });
-      return { n: item.n, cb };
-    });
-    const updateL0Badge = () => {
-      const cnt = l0Checks.filter((x) => x.cb.checked).length;
-      l0Badge.textContent = `L0 核對 ${cnt}/7`;
-      l0Badge.className = `tos-badge ${cnt === 7 ? "ok" : "neutral"}`;
-    };
-    for (const x of l0Checks) x.cb.addEventListener("change", updateL0Badge);
-
-    const mtfGrid = sec5.createDiv({ attr: { style: "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;" } });
-    const d1Inp = addField(mtfGrid, "D1 偏向", document.createElement("input"));
-    d1Inp.type = "text";
-    d1Inp.placeholder = "例：純強動能多頭，前方無卡位";
-    const h4Inp = addField(mtfGrid, "4H / 1H 結構與 EMA50", document.createElement("input"));
-    h4Inp.type = "text";
-    h4Inp.placeholder = "例：新第一招雙碰 50＋長下影";
-    const m5Inp = addField(mtfGrid, "5M / 1H 入場觸發點", document.createElement("input"));
-    m5Inp.type = "text";
-    m5Inp.placeholder = "例：5M BOS 回踩未測 OB";
-    const devilInp = addField(mtfGrid, "魔鬼代言人（最大盲點 1）", document.createElement("input"));
-    devilInp.type = "text";
-    devilInp.placeholder = "下單前自問最大風險點";
-
-    let bodyLoaded = false;
-    this.app.vault.read(this.trade.file).then((bodyText) => {
-      for (const x of l0Checks) {
-        const re = new RegExp(`^- \\[([xX ])\\] \\*\\*【是非 ${x.n}】`, "m");
-        const m = bodyText.match(re);
-        if (m) x.cb.checked = m[1].toLowerCase() === "x";
-      }
-      const pickLine = (label) => {
-        const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const m = bodyText.match(new RegExp(`^[-\\d.]*\\s*\\*\\*${esc}\\*\\*：(.*)$`, "m"));
-        return m ? m[1].trim() : "";
-      };
-      d1Inp.value = pickLine("D1 偏向");
-      h4Inp.value = pickLine("4H / 1H 結構與 EMA 50");
-      m5Inp.value = pickLine("5M / 1H 入場觸發點");
-      devilInp.value = pickLine("最大潛在盲點 1");
-      bodyLoaded = true;
-      updateL0Badge();
-    }).catch(() => {
-      l0Badge.textContent = "L0 核對 0/7";
-    });
-
     const btns = contentEl.createDiv({ cls: "tos-editor-foot tos-editor-foot-split" });
     const btnsLeft = btns.createDiv({ cls: "tos-row" });
     const openRawBtn = btnsLeft.createEl("button", { cls: "tos-ext-btn", text: "📄 打開原檔（貼圖用）" });
@@ -956,31 +890,6 @@ class TradeEditModal extends Modal {
           }
         });
 
-        if (bodyLoaded) {
-          await this.app.vault.process(this.trade.file, (text) => {
-            let out = text;
-            for (const x of l0Checks) {
-              const mark = x.cb.checked ? "x" : " ";
-              out = out.replace(
-                new RegExp(`^(- \\[)[xX ](\\] \\*\\*【是非 ${x.n}】)`, "m"),
-                `$1${mark}$2`
-              );
-            }
-            const setLine = (prefix, label, val) => {
-              const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-              const re = new RegExp(`^(${prefix}\\*\\*${esc}\\*\\*：).*$`, "m");
-              if (re.test(out)) {
-                out = out.replace(re, `$1${val ? " " + val.trim() : ""}`);
-              }
-            };
-            setLine("- ", "D1 偏向", d1Inp.value);
-            setLine("- ", "4H / 1H 結構與 EMA 50", h4Inp.value);
-            setLine("- ", "5M / 1H 入場觸發點", m5Inp.value);
-            setLine("1\\. ", "最大潛在盲點 1", devilInp.value);
-            return out;
-          });
-        }
-
         await new Promise((resolve) => {
           let settled = false;
           const finish = () => {
@@ -1002,6 +911,187 @@ class TradeEditModal extends Modal {
         console.error(err);
         new Notice(`❌ 寫入失敗：${err?.message || err}`);
       }
+    };
+  }
+}
+
+class PreTradeCreateModal extends Modal {
+  constructor(app, preset, onConfirm) {
+    super(app);
+    this.preset = preset;
+    this.onConfirm = onConfirm;
+  }
+
+  onOpen() {
+    const { contentEl } = this;
+    contentEl.empty();
+    contentEl.className = "modal-content tos-trade-modal";
+    if (this.modalEl) this.modalEl.classList.add("tos-modal-trade-wide");
+
+    const hdr = contentEl.createDiv({ cls: "tos-editor-headbar" });
+    hdr.createEl("h3", { text: `🧾 建立交易卡前確認｜${this.preset.symbol}` });
+    hdr.createSpan({ cls: "tos-badge ok", text: `🟢 閘門 ${this.preset.gateLabel} 已通過` });
+
+    const scrollBody = contentEl.createDiv({ cls: "tos-trade-scroll" });
+    const addField = (parent, label, el) => {
+      const box = parent.createDiv({ cls: "tos-field" });
+      box.createSpan({ text: label });
+      box.appendChild(el);
+      return el;
+    };
+
+    // 自動帶入摘要條
+    const autoSec = scrollBody.createDiv({ cls: "tos-ed-group" });
+    autoSec.createDiv({ cls: "tos-ed-group-title", text: "⚡ 系統自動帶入（來自閘門與手數試算）" });
+    const autoInfo = autoSec.createDiv({ cls: "tos-alert-box ok" });
+    autoInfo.textContent = `商品：${this.preset.symbol} ｜ 策略：${this.preset.setup} ｜ 手數：${this.preset.lots} 手（風險 ${this.preset.riskPct}% / 餘額 $${this.preset.balance} / 止損距離 ${this.preset.slPips} 點）`;
+
+    // 分區 1：方向與訂單類型
+    const sec1 = scrollBody.createDiv({ cls: "tos-ed-group" });
+    sec1.createDiv({ cls: "tos-ed-group-title", text: "🧭 方向與價位軌跡（必填）" });
+    const g1 = sec1.createDiv({ cls: "tos-trade-grid-2" });
+
+    const dirSel = addField(g1, "多空方向", document.createElement("select"));
+    for (const d of ["LONG", "SHORT"]) {
+      dirSel.createEl("option", { value: d, text: d === "LONG" ? "LONG（做多）" : "SHORT（做空）" });
+    }
+
+    const orderSel = addField(g1, "訂單類型", document.createElement("select"));
+    for (const o of ["限價單 （Limit Order）", "市價單 （Market Order）"]) {
+      orderSel.createEl("option", { value: o, text: o });
+    }
+
+    // 價位軌跡（4 欄 + 障礙預覽）
+    const headRow = sec1.createDiv({ cls: "tos-ed-group-head", attr: { style: "margin-top:10px;" } });
+    const rrBadge = headRow.createSpan({ cls: "tos-badge neutral", text: "R:R 試算中" });
+    const obsBadge = headRow.createSpan({ cls: "tos-badge neutral", text: "保本空間試算中" });
+
+    const g2 = sec1.createDiv({ cls: "tos-trade-grid-4" });
+    const entryInp = addField(g2, "進場價 (Entry)", document.createElement("input"));
+    entryInp.type = "number";
+    entryInp.step = "any";
+    entryInp.value = this.preset.livePrice > 0 ? String(this.preset.livePrice) : "";
+    entryInp.placeholder = "輸入進場價";
+
+    const slInp = addField(g2, "止損 (SL)", document.createElement("input"));
+    slInp.type = "number";
+    slInp.step = "any";
+    slInp.placeholder = "輸入止損價";
+
+    const tpInp = addField(g2, "止盈 (TP)", document.createElement("input"));
+    tpInp.type = "number";
+    tpInp.step = "any";
+    tpInp.placeholder = "輸入止盈價";
+
+    const obsInp = addField(g2, "前方障礙 (1:1.2)", document.createElement("input"));
+    obsInp.type = "number";
+    obsInp.step = "any";
+    obsInp.placeholder = "最近障礙價位（選填）";
+
+    const pipStep = this.preset.pipStep || 0.1;
+    const dec = this.preset.dec ?? 2;
+    const autoFillSlTp = () => {
+      const en = Number(entryInp.value) || 0;
+      const pips = Number(this.preset.slPips) || 0;
+      if (en > 0 && pips > 0) {
+        const dist = pips * pipStep;
+        const isLong = dirSel.value === "LONG";
+        slInp.value = (isLong ? en - dist : en + dist).toFixed(dec);
+        tpInp.value = (isLong ? en + dist * 3 : en - dist * 3).toFixed(dec);
+      }
+      updatePriceChecks();
+    };
+
+    const updatePriceChecks = () => {
+      const en = Number(entryInp.value) || 0;
+      const sl = Number(slInp.value) || 0;
+      const tp = Number(tpInp.value) || 0;
+      const ob = Number(obsInp.value) || 0;
+      const riskDist = Math.abs(en - sl);
+      if (en > 0 && riskDist > 0 && tp > 0) {
+        const rr = Math.abs(tp - en) / riskDist;
+        rrBadge.textContent = rr >= 3 ? `✅ 盈虧比 ${rr.toFixed(2)}R (≥3R)` : `⚠️ 盈虧比 ${rr.toFixed(2)}R (<3R)`;
+        rrBadge.className = `tos-badge ${rr >= 3 ? "good" : "warn"}`;
+      } else {
+        rrBadge.textContent = "請輸入 Entry / SL / TP";
+        rrBadge.className = "tos-badge neutral";
+      }
+      if (en > 0 && riskDist > 0 && ob > 0) {
+        const obsR = Math.abs(ob - en) / riskDist;
+        obsBadge.textContent = obsR >= 1.2 ? `✅ 保本空間 ${obsR.toFixed(2)}R (≥1.2R)` : `⚠️ 障礙過近 ${obsR.toFixed(2)}R (<1.2R)`;
+        obsBadge.className = `tos-badge ${obsR >= 1.2 ? "ok" : "warn"}`;
+      } else {
+        obsBadge.textContent = "填障礙價可驗 1:1.2 保本空間";
+        obsBadge.className = "tos-badge neutral";
+      }
+    };
+
+    if (Number(entryInp.value) > 0 && Number(this.preset.slPips) > 0) {
+      autoFillSlTp();
+    } else {
+      updatePriceChecks();
+    }
+    dirSel.onchange = autoFillSlTp;
+    entryInp.oninput = updatePriceChecks;
+    slInp.oninput = updatePriceChecks;
+    tpInp.oninput = updatePriceChecks;
+    obsInp.oninput = updatePriceChecks;
+
+    // 分區 2：進場邏輯摘要（寫入內文與 Notes）
+    const sec2 = scrollBody.createDiv({ cls: "tos-ed-group" });
+    sec2.createDiv({ cls: "tos-ed-group-title", text: "📝 進場邏輯摘要（填齊才正式建立交易卡）" });
+    const mtfGrid = sec2.createDiv({ cls: "tos-trade-grid-2" });
+
+    const d1Inp = addField(mtfGrid, "D1 偏向（必填）", document.createElement("input"));
+    d1Inp.type = "text";
+    d1Inp.placeholder = "例：純強動能收前 1/3，前方無卡位";
+
+    const h4Inp = addField(mtfGrid, "4H / 1H 結構與 EMA50（必填）", document.createElement("input"));
+    h4Inp.type = "text";
+    h4Inp.placeholder = "例：新第一招雙碰 50＋長下影，未碰 PDH/L";
+
+    const m5Inp = addField(mtfGrid, "5M / 1H 入場觸發點（必填）", document.createElement("input"));
+    m5Inp.type = "text";
+    m5Inp.placeholder = "例：5M BOS 回踩未測 OB / OTE";
+
+    const devilInp = addField(mtfGrid, "魔鬼代言人（最大盲點 1）", document.createElement("input"));
+    devilInp.type = "text";
+    devilInp.placeholder = "下單前自問最大風險或對策（選填）";
+
+    const btns = contentEl.createDiv({ cls: "tos-editor-foot" });
+    const cancelBtn = btns.createEl("button", { text: "取消（不建卡）" });
+    cancelBtn.onclick = () => this.close();
+
+    const confirmBtn = btns.createEl("button", { cls: "tos-btn-lesson", text: "✅ 確認並建立交易卡" });
+    confirmBtn.onclick = async () => {
+      const en = Number(entryInp.value) || 0;
+      const sl = Number(slInp.value) || 0;
+      const tp = Number(tpInp.value) || 0;
+      if (en <= 0 || sl <= 0 || tp <= 0) {
+        new Notice("⚠️ 請填寫完整的進場價 (Entry)、止損 (SL) 與止盈 (TP)！");
+        return;
+      }
+      if (!d1Inp.value.trim() || !h4Inp.value.trim() || !m5Inp.value.trim()) {
+        new Notice("⚠️ 請先填齊 D1、4H/1H 與 5M 進場邏輯摘要後再建卡！");
+        return;
+      }
+      this.close();
+      await this.onConfirm({
+        symbol: this.preset.symbol,
+        lots: this.preset.lots,
+        setup: this.preset.setup,
+        direction: dirSel.value,
+        orderType: orderSel.value,
+        entryPrice: en,
+        sl,
+        tp,
+        obstacle: Number(obsInp.value) || 0,
+        l0Passed: true,
+        d1Note: d1Inp.value.trim(),
+        h4Note: h4Inp.value.trim(),
+        m5Note: m5Inp.value.trim(),
+        devilNote: devilInp.value.trim(),
+      });
     };
   }
 }
@@ -2052,13 +2142,37 @@ class TradingOSView extends ItemView {
         content = (await this.app.vault.read(tpl))
           .replace(/YY_MM_DD_###/g, `${code}_${sym}`)
           .replace(/商品_Symbol:\s*[^\r\n]*/, `商品_Symbol: ${sym}`)
+          .replace(/多空_Direction:\s*[^\r\n]*/, `多空_Direction: ${opts.direction || "LONG"}`)
+          .replace(/訂單類型_Order_Type:\s*[^\r\n]*/, `訂單類型_Order_Type: ${opts.orderType || "限價單 （Limit Order）"}`)
           .replace(/市場_Market:\s*[^\r\n]*/, `市場_Market: ${market}`)
           .replace(/交易策略_Setup:\s*[^\r\n]*/, `交易策略_Setup: ${defaultSetup}`)
           .replace(/開倉時間_Open_Trade:\s*[^\r\n]*/, `開倉時間_Open_Trade: ${nowTime}`)
           .replace(/交易時段_Session:\s*[^\r\n]*/, `交易時段_Session: ${curSession}`)
           .replace(/帳戶餘額_Account_Balance:\s*[^\r\n]*/, `帳戶餘額_Account_Balance: ${this.calcState.balance}`)
           .replace(/風險_Risk_Pct:\s*[^\r\n]*/, `風險_Risk_Pct: ${this.calcState.riskPct}`)
-          .replace(/Lot_Size:\s*[^\r\n]*/, `Lot_Size: ${calcLots}`);
+          .replace(/Lot_Size:\s*[^\r\n]*/, `Lot_Size: ${calcLots}`)
+          .replace(/進場價_Entry_Price:\s*[^\r\n]*/, `進場價_Entry_Price: ${opts.entryPrice ?? 0}`)
+          .replace(/Planned_SL:\s*[^\r\n]*/, `Planned_SL: ${opts.sl ?? 0}`)
+          .replace(/Planned_TP:\s*[^\r\n]*/, `Planned_TP: ${opts.tp ?? 0}`)
+          .replace(/前方障礙_Obstacle:\s*[^\r\n]*/, `前方障礙_Obstacle: ${opts.obstacle ?? 0}`);
+
+        if (opts.l0Passed) {
+          content = content.replace(/^- \[ \] (\*\*【是非 \d+】)/gm, "- [x] $1");
+        }
+        const summaryParts = [opts.d1Note, opts.h4Note, opts.m5Note].filter(Boolean);
+        if (summaryParts.length) {
+          const joined = summaryParts.join("｜").replace(/"/g, "'");
+          content = content.replace(/Notes_備註:\s*[^\r\n]*/, `Notes_備註: "💉 ${joined}"`);
+        }
+        const setMdLine = (prefix, label, val) => {
+          if (!val) return;
+          const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          content = content.replace(new RegExp(`^(${prefix}\\*\\*${esc}\\*\\*：).*$`, "m"), `$1 ${val}`);
+        };
+        setMdLine("- ", "D1 偏向", opts.d1Note);
+        setMdLine("- ", "4H / 1H 結構與 EMA 50", opts.h4Note);
+        setMdLine("- ", "5M / 1H 入場觸發點", opts.m5Note);
+        setMdLine("1\\. ", "最大潛在盲點 1", opts.devilNote);
       } else {
         content = `---\ntype: trade-log\nstatus: open\n商品_Symbol: ${sym}\n市場_Market: ${market}\n交易策略_Setup: ${defaultSetup}\n交易時段_Session: ${curSession}\n開倉時間_Open_Trade: ${nowTime}\nLot_Size: ${calcLots}\n風險_Risk_Pct: ${this.calcState.riskPct}\n帳戶餘額_Account_Balance: ${this.calcState.balance}\n---\n# ${code}\n`;
       }
@@ -3354,12 +3468,35 @@ class TradingOSView extends ItemView {
       new Notice(`已複製手數：${val} 手`);
     };
     newTradeFromSizerBtn.onclick = () => {
+      const nGen = ACTIVE_CONSTITUTION.filter((x) => this.lawChecks[x.key]).length;
+      const nStr = stratChecks.filter((c, i) => this.strategyChecks[curStrat.id][c.key || `s_${i}`]).length;
+      const passed = nGen + nStr;
+      if (totalGate > 0 && passed < totalGate) {
+        new Notice(`🔒 盤中開倉閘門尚未全數通過（${passed}/${totalGate}），請先完成所有條件確認再建卡！`);
+        return;
+      }
+      const sym = curSymUpper();
       const val = Number(lotBig.dataset.lots || 0);
-      this.createCard("trade", {
-        symbol: curSymUpper(),
-        lots: val,
-        setup: curStrat.defaultSetup,
-      });
+      const mkt = this.intelState.markets.find((m) => String(m.symbol || "").toUpperCase() === sym);
+      const spec = SYMBOL_PIP_MAP[sym] || { dec: 2, step: 0.1 };
+      new PreTradeCreateModal(
+        this.app,
+        {
+          symbol: sym,
+          lots: val,
+          setup: curStrat.defaultSetup,
+          riskPct: this.calcState.riskPct,
+          balance: this.calcState.balance,
+          slPips: this.calcState.slPips,
+          livePrice: mkt?.price ? Number(mkt.price) : 0,
+          pipStep: sym === "XAUUSD" ? 0.1 : sym === "USDJPY" ? 0.01 : sym === "EURUSD" || sym === "GBPUSD" ? 0.0001 : 1,
+          dec: mkt?.dec ?? spec.dec ?? 2,
+          gateLabel: `${passed}/${totalGate}`,
+        },
+        async (payload) => {
+          await this.createCard("trade", payload);
+        }
+      ).open();
     };
 
     syncSymHighlight();
