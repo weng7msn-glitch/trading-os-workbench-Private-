@@ -2530,10 +2530,9 @@ class TradingOSView extends ItemView {
     }
   }
 
-  copyIntelBriefing(stats = null) {
+  buildIntelBriefingText(stats = null) {
     const meta = this.getNyClockMeta();
     const todayNy = meta.ny.dateStr;
-    const nowMs = Date.now();
     const todayHighs = this.intelState.calendar.filter((e) => e.nyDateStr === todayNy && isCoreCalendarEvent(e));
     const openTrades = Array.isArray(stats?.openTrades) ? stats.openTrades : [];
     const breakerLine = stats?.breakerText || "未載入（請於工作台確認 1016 狀態）";
@@ -2562,7 +2561,23 @@ class TradingOSView extends ItemView {
         return `- ${m.badge || ""} **${m.symbol}**: 現價 ${f(m.price)} (${m.chgPct >= 0 ? "+" : ""}${m.chgPct.toFixed(2)}%) | PDH ${f(m.pdh)} / PDL ${f(m.pdl)} [${touch}] | 亞盤 ${f(m.asianH)} / ${f(m.asianL)}`;
       }),
     ];
-    navigator.clipboard.writeText(lines.join("\n"));
+    return lines.join("\n");
+  }
+
+  saveBriefingSnapshot(stats = null) {
+    if (!this.intelState.calendar.length && !this.intelState.markets.length) return;
+    const text = this.buildIntelBriefingText(stats);
+    if (this._lastBriefingSnapshot === text) return;
+    this._lastBriefingSnapshot = text;
+    try {
+      this.app.vault.adapter.write("System/latest_briefing.md", text).catch(() => {});
+    } catch (_) {}
+  }
+
+  copyIntelBriefing(stats = null) {
+    const text = this.buildIntelBriefingText(stats);
+    this.saveBriefingSnapshot(stats);
+    navigator.clipboard.writeText(text);
     new Notice("📋 已複製今日盤前簡報（含 1016 熔斷狀態）到剪貼簿！");
   }
 
@@ -2584,6 +2599,7 @@ class TradingOSView extends ItemView {
     }
 
     const meta = this.getNyClockMeta();
+    this.saveBriefingSnapshot(stats);
     const board = this.makeBoardHost(wrap, "intel");
     const scratch = document.createElement("div");
 
