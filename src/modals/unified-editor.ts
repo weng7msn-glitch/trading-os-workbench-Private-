@@ -69,7 +69,7 @@ const TITLE_PH: Record<string, string> = {
   card_gate: "🚦 盤中開倉閘門",
   card_sizer: "🧮 手數試算",
   card_drc: "🌙 今日 DRC 結算",
-  card_ops_rx: "💊 疫苗處方（行為定義 × 處方）",
+  card_ops_rx: "💉 疫苗處方（行為定義 × 處方）",
   card_ops_viol: "🚨 近期違紀、犯錯次數",
   card_ops_playbook: "🖼️ A+ Playbook 每日視覺錨定",
   card_intel_ctrl: "📡 Allen 每日即時作戰資訊",

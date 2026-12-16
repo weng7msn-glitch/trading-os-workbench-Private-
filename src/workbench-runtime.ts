@@ -3127,7 +3127,18 @@ class TradingOSView extends ItemView {
     const chkHdr = checkCard.createDiv({ cls: "tos-card-hdr" });
     const totalGate = ACTIVE_CONSTITUTION.length + stratChecks.length;
     chkHdr.createDiv({ cls: "tos-card-title", text: `${uiTitle("card_gate", "🚦 盤中開倉閘門")}（${totalGate} 題）` });
-    const lawReset = chkHdr.createEl("button", { cls: "tos-ext-btn tos-card-hdr-btn", text: "↺ 重置" });
+    const chkHdrBtns = chkHdr.createDiv({ cls: "tos-row" });
+    const lawSelectAll = chkHdrBtns.createEl("button", { cls: "tos-ext-btn tos-card-hdr-btn", text: "✓ 全選" });
+    lawSelectAll.onclick = () => {
+      for (const item of ACTIVE_CONSTITUTION) this.lawChecks[item.key] = true;
+      if (!this.strategyChecks[curStrat.id]) this.strategyChecks[curStrat.id] = {};
+      stratChecks.forEach((chk, idx) => {
+        const ckKey = chk.key || `s_${idx}`;
+        this.strategyChecks[curStrat.id][ckKey] = true;
+      });
+      this.render(false);
+    };
+    const lawReset = chkHdrBtns.createEl("button", { cls: "tos-ext-btn tos-card-hdr-btn", text: "↺ 重置" });
     lawReset.onclick = () => {
       for (const item of ACTIVE_CONSTITUTION) this.lawChecks[item.key] = false;
       this.strategyChecks[curStrat.id] = {};
@@ -3170,11 +3181,6 @@ class TradingOSView extends ItemView {
     // 小組 B：當前策略專屬題（直接讀取自 📐 策略聖經 原課設定）
     const stratSubHdr = checkCard.createDiv({ cls: "tos-gate-subhdr tos-gate-subhdr-row" });
     stratSubHdr.createSpan({ text: `${shortLabels[curStrat.id] || curStrat.title} 專屬（${stratChecks.length} 題）` });
-    const goStratBtn = stratSubHdr.createEl("button", { cls: "tos-inline-link-btn", text: "📐 原課聖經 ↗" });
-    goStratBtn.onclick = () => {
-      this.activeTab = "strategy";
-      this.render(false);
-    };
 
     const stratList = checkCard.createDiv({ cls: "tos-gate-list" });
     stratChecks.forEach((chk, idx) => {
@@ -3478,7 +3484,8 @@ class TradingOSView extends ItemView {
       const sym = curSymUpper();
       const val = Number(lotBig.dataset.lots || 0);
       const mkt = this.intelState.markets.find((m) => String(m.symbol || "").toUpperCase() === sym);
-      const spec = SYMBOL_PIP_MAP[sym] || { dec: 2, step: 0.1 };
+      const decMap = { XAUUSD: 2, USDJPY: 3, EURUSD: 5, GBPUSD: 5, NSXUSD: 2, SPXUSD: 2, BTCUSD: 2 };
+      const pipStepMap = { XAUUSD: 0.1, USDJPY: 0.01, EURUSD: 0.0001, GBPUSD: 0.0001, NSXUSD: 1, SPXUSD: 1, BTCUSD: 1 };
       new PreTradeCreateModal(
         this.app,
         {
@@ -3489,8 +3496,8 @@ class TradingOSView extends ItemView {
           balance: this.calcState.balance,
           slPips: this.calcState.slPips,
           livePrice: mkt?.price ? Number(mkt.price) : 0,
-          pipStep: sym === "XAUUSD" ? 0.1 : sym === "USDJPY" ? 0.01 : sym === "EURUSD" || sym === "GBPUSD" ? 0.0001 : 1,
-          dec: mkt?.dec ?? spec.dec ?? 2,
+          pipStep: pipStepMap[sym] ?? 0.1,
+          dec: mkt?.dec ?? decMap[sym] ?? 2,
           gateLabel: `${passed}/${totalGate}`,
         },
         async (payload) => {
@@ -3562,12 +3569,7 @@ class TradingOSView extends ItemView {
     // 3-2 疫苗處方（行為定義 × 處方）
     const rxCard = scratch.createDiv({ cls: "tos-card tos-rx-card" });
     const rxHead = rxCard.createDiv({ cls: "tos-card-hdr" });
-    rxHead.createDiv({ cls: "tos-card-title", text: uiTitle("card_ops_rx", "💊 疫苗處方（行為定義 × 處方）") });
-    const writeVacBtn = rxHead.createEl("button", { cls: "tos-ext-btn tos-card-hdr-btn", text: "💉 寫疫苗條款 ↗" });
-    writeVacBtn.onclick = (ev) => {
-      ev.stopPropagation();
-      this.openNotePath(VACCINE_NOTE_PATH);
-    };
+    rxHead.createDiv({ cls: "tos-card-title", text: uiTitle("card_ops_rx", "💉 疫苗處方（行為定義 × 處方）") });
     rxCard.title = "點卡片可收起／展開處方";
 
     const rxRows = this.showAllVaccines ? ACTIVE_VACCINES : countedVaccines;

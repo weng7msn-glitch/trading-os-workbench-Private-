@@ -29,14 +29,14 @@ export const TAB_CARD_REGISTRY: Record<string, CardRegistryItem[]> = {
       editorSection: "display_only",
       sourceHint: "自動對應今日 DRC 筆記（日期跟隨「🕒 紐約基準時區與 Killzones」所設之交易日換日基準）。",
     },
-    { id: "ops_rx", label: "💊 疫苗處方", titleKey: "card_ops_rx", defaultSpan: "2/3", editorSection: "ops_vaccines" },
+    { id: "ops_rx", label: "💉 疫苗處方", titleKey: "card_ops_rx", defaultSpan: "2/3", editorSection: "ops_vaccines" },
     {
       id: "ops_viol",
       label: "🚨 近期違紀次數",
       titleKey: "card_ops_viol",
       defaultSpan: "1/3",
       editorSection: "display_only",
-      sourceHint: "自動掃描交易單中的違紀標記與次數統計；如需增刪監控之 #錯_ 標籤，請於「💊 疫苗處方」卡片編輯。",
+      sourceHint: "自動掃描交易單中的違紀標記與次數統計；如需增刪監控之 #錯_ 標籤，請於「💉 疫苗處方」卡片編輯。",
     },
     {
       id: "ops_playbook",
