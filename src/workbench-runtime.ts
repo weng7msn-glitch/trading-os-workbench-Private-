@@ -655,19 +655,19 @@ class TradeEditModal extends Modal {
     const setupOptions = dynSetups.length
       ? dynSetups
       : [
-          "動能回流 1",
-          "動能回流 2",
-          "動能回流 3",
-          "動能壓縮-內縮直破",
-          "動能壓縮-外側二次",
-          "動能壓縮-假破反轉",
-          "動能壓縮-逆大框短打",
-          "動能壓縮破位",
-          "流動性（六大形態）",
-          "流動性（真破位）",
-          "流動性（1H 經典 K）",
-          "流動性（EMA 加倉）",
-        ];
+        "動能回流 1",
+        "動能回流 2",
+        "動能回流 3",
+        "動能壓縮-內縮直破",
+        "動能壓縮-外側二次",
+        "動能壓縮-假破反轉",
+        "動能壓縮-逆大框短打",
+        "動能壓縮破位",
+        "流動性（六大形態）",
+        "流動性（真破位）",
+        "流動性（1H 經典 K）",
+        "流動性（EMA 加倉）",
+      ];
     const curSetup = this.trade.setup && this.trade.setup !== "-" ? String(this.trade.setup) : "";
     if (curSetup && !setupOptions.includes(curSetup)) setupOptions.push(curSetup);
     const setupSel = addField(g1, "策略 Setup", document.createElement("select"));
@@ -819,7 +819,7 @@ class TradeEditModal extends Modal {
       edDev2.value = pickSec2("最大潛在盲點 2");
       edDef.value = pickSec2("防禦對策");
       sec2Loaded = true;
-    }).catch(() => {});
+    }).catch(() => { });
 
     const vacWrap = sec4.createDiv({ cls: "tos-field" });
     vacWrap.createSpan({ text: "💉 違紀疫苗標籤（勾選即鎖定為違紀，計入錯題次數）" });
@@ -1535,7 +1535,7 @@ class TradingOSView extends ItemView {
     if (f instanceof TFile) {
       try {
         cur = Object.assign({}, DEFAULT_CONFIG, JSON.parse(await this.app.vault.read(f)));
-      } catch (_) {}
+      } catch (_) { }
     }
     mutator(cur);
     const txt = JSON.stringify(cur, null, 2);
@@ -1773,12 +1773,14 @@ class TradingOSView extends ItemView {
       { id: "strat_v7", label: "💧 切換策略：v7.0 流動性系統", hint: "同步至今日作戰與策略聖經", keywords: "v7 流動性 liquidity", run: () => { this.activeStrategyId = "v7"; this.activeTab = "ops"; this.render(false); } },
       { id: "toggle_arrange", label: this.arrangeMode ? "✅ 結束佈局編排模式" : "🎛️ 開啟佈局編排工作室", hint: "拖曳卡片、新增模組、換皮膚色系與原地改名", keywords: "arrange layout 佈局 拖曳", run: () => { this.arrangeMode = !this.arrangeMode; this.render(false); } },
       { id: "cycle_skin", label: "🎨 切換外觀皮膚（經典戰術 / 柔和星空）", hint: "免重載即時套用", keywords: "theme skin 外觀 皮膚 星空", run: cycleSkin },
-      { id: "toggle_pb_widget", label: "🖼️ 切換今日作戰 A+ 輪播卡", hint: "顯示／隱藏每日視覺錨定截圖", keywords: "playbook 輪播 截圖", run: async () => {
-        const cur = normalizeTheme(this.plugin?.settings?.theme);
-        await this.plugin.saveSettings({ ...this.plugin.settings, theme: { ...cur, showPlaybookWidget: !cur.showPlaybookWidget } });
-        this.activeTab = "ops";
-        this.render(false);
-      } },
+      {
+        id: "toggle_pb_widget", label: "🖼️ 切換今日作戰 A+ 輪播卡", hint: "顯示／隱藏每日視覺錨定截圖", keywords: "playbook 輪播 截圖", run: async () => {
+          const cur = normalizeTheme(this.plugin?.settings?.theme);
+          await this.plugin.saveSettings({ ...this.plugin.settings, theme: { ...cur, showPlaybookWidget: !cur.showPlaybookWidget } });
+          this.activeTab = "ops";
+          this.render(false);
+        }
+      },
       { id: "open_editor", label: "🔧 開啟全域設定中心", hint: "雙欄依分頁順序編輯策略、紀律、商品與模組", keywords: "edit config 設定 進階 全域", run: () => this.openUnifiedEditor({ mode: "global", initialNav: this.activeTab }) },
       { id: "open_wizard", label: "🚀 啟動安裝與分享精靈", hint: "3 步驟設定 Vault 路徑、時區與皮膚", keywords: "wizard setup 安裝 精靈 分享", run: () => this.plugin?.openSetupWizard?.() },
       { id: "refresh_intel", label: "🔄 強制同步財經日曆與即時報價", hint: "切換至每日資訊並強制刷新", keywords: "refresh intel 日曆 報價", run: async () => { this.activeTab = "intel"; await this.ensureIntelData(true); this.render(false); } },
@@ -2776,7 +2778,7 @@ class TradingOSView extends ItemView {
             .then((bm) => {
               this.intelState.btcMarket = bm;
             })
-            .catch(() => {})
+            .catch(() => { })
         );
       }
       await Promise.all(tasks);
@@ -2897,8 +2899,8 @@ class TradingOSView extends ItemView {
     if (this._lastBriefingSnapshot === text) return;
     this._lastBriefingSnapshot = text;
     try {
-      this.app.vault.adapter.write("System/latest_briefing.md", text).catch(() => {});
-    } catch (_) {}
+      this.app.vault.adapter.write("System/latest_briefing.md", text).catch(() => { });
+    } catch (_) { }
   }
 
   copyIntelBriefing(stats = null) {
@@ -3576,16 +3578,16 @@ class TradingOSView extends ItemView {
         it.createSpan({ cls: "tos-rstrip-v", text: v });
       };
       if (curStrat.id === "reversion") {
-        addWidePill("浮盈 +1R 止損砍半", slPips > 0 ? `+${slPips.toFixed(1)} 點（縮至 -0.5R）` : "-", "risk");
-        addWidePill("目標 1:3R 止盈", slPips > 0 ? `+${(slPips * 3).toFixed(1)} 點 (+$${(riskUsd * 3).toFixed(0)})` : "-", "target");
+        addWidePill("浮盈 +1R 止損砍半", slPips > 0 ? `+${slPips.toFixed(1)} 點（損縮半 -$${(riskUsd * 0.5).toFixed(0)}）` : "-", "risk");
+        addWidePill("目標 1:3R 止盈", slPips > 0 ? `+${(slPips * 3).toFixed(1)} 點（獲利 +$${(riskUsd * 3).toFixed(0)}）` : "-", "target");
         rRuleNote.textContent = "📌 觸首個 Pivot 推 BE・動能回流嚴禁提前部分平倉";
       } else if (curStrat.id === "squeeze") {
-        addWidePill("+1.2R 減倉 25%", slPips > 0 ? `+${(slPips * 1.2).toFixed(1)} 點 (鎖 +$${(riskUsd * 0.3).toFixed(0)})` : "-", "risk");
-        addWidePill("4R 斐波鎖 75%", slPips > 0 ? `+${(slPips * 4).toFixed(1)} 點 (+$${(riskUsd * 4).toFixed(0)})` : "-", "target");
+        addWidePill("+1.2R 減倉 25%", slPips > 0 ? `+${(slPips * 1.2).toFixed(1)} 點（鎖利 +$${(riskUsd * 0.3).toFixed(0)}）` : "-", "risk");
+        addWidePill("4R 斐波鎖 75%", slPips > 0 ? `+${(slPips * 4).toFixed(1)} 點（獲利 +$${(riskUsd * 4).toFixed(0)}）` : "-", "target");
         rRuleNote.textContent = "📌 0721 收盤掛 Limit 逾 2 根 K 或先觸 1.2R 立即撤單";
       } else {
-        addWidePill("安全損門檻 1:1.3R", slPips > 0 ? `+${(slPips * 1.3).toFixed(1)} 點` : "-", "risk");
-        addWidePill("底線 1:2R / 1:3R", slPips > 0 ? `+${(slPips * 2).toFixed(0)} / +${(slPips * 3).toFixed(0)} 點 (+$${(riskUsd * 2).toFixed(0)}/$${(riskUsd * 3).toFixed(0)})` : "-", "target");
+        addWidePill("安全損門檻 1:1.3R", slPips > 0 ? `+${(slPips * 1.3).toFixed(1)} 點（獲利 +$${(riskUsd * 1.3).toFixed(0)}）` : "-", "risk");
+        addWidePill("底線 1:2R / 1:3R", slPips > 0 ? `+${(slPips * 2).toFixed(0)} / +${(slPips * 3).toFixed(0)} 點（獲利 +$${(riskUsd * 2).toFixed(0)} / +$${(riskUsd * 3).toFixed(0)}）` : "-", "target");
         rRuleNote.textContent = "📌 結構外側留呼吸空間・嚴禁箱體中軸內耗";
       }
     };
@@ -4268,8 +4270,8 @@ class TradingOSView extends ItemView {
 
         if (this.kanbanCompact) continue;
 
-        // 第 4 行：價位軌跡 (進 → 出) ＋ ⏱️ 持倉時間（靠右對齊，整行懸停皆可看 SL/TP/障礙）
-        const pxRow = card.createDiv({ cls: "tos-kanban-top tos-kanban-px-right" });
+        // 第 4 行：左側 價位軌跡 (進 → 出) ｜ 右側 ⏱️ 持倉時間（整行懸停皆可看 SL/TP/障礙）
+        const pxRow = card.createDiv({ cls: "tos-kanban-top" });
         const priceInfo = t.isOpen
           ? `進 ${t.entryPrice || "-"} ｜ SL ${t.sl || "-"} ｜ TP ${t.tp || "-"}`
           : `進 ${t.entryPrice || "-"} → 出 ${t.exitPrice || "-"}`;
@@ -5704,7 +5706,7 @@ export async function updateDayCutoffInConfig(app: any, mode: string) {
   if (f instanceof TFile) {
     try {
       cur = Object.assign({}, DEFAULT_CONFIG, JSON.parse(await app.vault.read(f)));
-    } catch (_) {}
+    } catch (_) { }
   }
   cur.dayCutoffMode = mode === "taipei" ? "taipei" : "ny17";
   const txt = JSON.stringify(cur, null, 2);
@@ -5712,7 +5714,7 @@ export async function updateDayCutoffInConfig(app: any, mode: string) {
   else {
     const dir = CONFIG_PATH.includes("/") ? CONFIG_PATH.slice(0, CONFIG_PATH.lastIndexOf("/")) : "";
     if (dir && !app.vault.getAbstractFileByPath(dir)) {
-      try { await app.vault.createFolder(dir); } catch (_) {}
+      try { await app.vault.createFolder(dir); } catch (_) { }
     }
     await app.vault.create(CONFIG_PATH, txt);
   }

@@ -1053,14 +1053,14 @@ body.theme-light .tos-ed-group-title {
   border: 1px solid color-mix(in srgb, var(--background-modifier-border) 75%, transparent);
 }
 
-.tos-ed-card-bar > .tos-row {
+.tos-ed-card-bar>.tos-row {
   flex: 0 0 auto;
   flex-wrap: nowrap;
   align-items: center;
   gap: 6px;
 }
 
-.tos-ed-card-bar > .tos-row button {
+.tos-ed-card-bar>.tos-row button {
   white-space: nowrap;
   flex: 0 0 auto;
 }
@@ -1993,7 +1993,7 @@ body.theme-light .tos-wizard-step.active {
   border-color: color-mix(in srgb, var(--background-modifier-border) 92%, transparent);
 }
 
-.tos-strat-block + .tos-strat-block {
+.tos-strat-block+.tos-strat-block {
   margin-top: 2px;
   padding-top: 14px;
   border-top: 1px dashed color-mix(in srgb, var(--background-modifier-border) 58%, transparent);
@@ -2008,7 +2008,7 @@ body.theme-light .tos-wizard-step.active {
   line-height: 1.3;
 }
 
-:where(.tos-wrap) .tos-card > .tos-sec-title:not(:first-child) {
+:where(.tos-wrap) .tos-card>.tos-sec-title:not(:first-child) {
   margin-top: 14px;
 }
 
@@ -2862,7 +2862,7 @@ body.theme-light .tos-series-rate {
   gap: 5px;
 }
 
-:is(.tos-trade-modal, .tos-card-cfg-modal, .tos-wizard) .tos-field > span,
+:is(.tos-trade-modal, .tos-card-cfg-modal, .tos-wizard) .tos-field>span,
 .tos-editor-label,
 .tos-editor-field-label,
 .tos-ed-card-static-lbl {
@@ -2870,7 +2870,7 @@ body.theme-light .tos-series-rate {
   color: var(--tos-cyan-soft);
 }
 
-:is(.tos-trade-modal, .tos-card-cfg-modal, .tos-wizard) .tos-field > span {
+:is(.tos-trade-modal, .tos-card-cfg-modal, .tos-wizard) .tos-field>span {
   font-size: var(--tos-fs-fine);
 }
 
@@ -2883,25 +2883,25 @@ body.theme-light .tos-series-rate {
   gap: 8px;
 }
 
-.tos-editor .tos-editor-rows > .tos-editor-row {
+.tos-editor .tos-editor-rows>.tos-editor-row {
   align-items: center;
 }
 
-.tos-editor .tos-editor-rows > .tos-editor-row:first-child {
+.tos-editor .tos-editor-rows>.tos-editor-row:first-child {
   align-items: flex-start;
 }
 
-.tos-editor .tos-editor-rows > .tos-editor-row:first-child .tos-editor-move,
-.tos-editor .tos-editor-rows > .tos-editor-row:first-child .tos-editor-del {
+.tos-editor .tos-editor-rows>.tos-editor-row:first-child .tos-editor-move,
+.tos-editor .tos-editor-rows>.tos-editor-row:first-child .tos-editor-del {
   margin-top: 21px;
 }
 
-.tos-editor .tos-editor-rows > .tos-editor-row:not(:first-child) .tos-editor-field-label {
+.tos-editor .tos-editor-rows>.tos-editor-row:not(:first-child) .tos-editor-field-label {
   display: none;
 }
 
-.tos-editor .tos-editor-rows > .tos-editor-row:not(:first-child) .tos-editor-move,
-.tos-editor .tos-editor-rows > .tos-editor-row:not(:first-child) .tos-editor-del {
+.tos-editor .tos-editor-rows>.tos-editor-row:not(:first-child) .tos-editor-move,
+.tos-editor .tos-editor-rows>.tos-editor-row:not(:first-child) .tos-editor-del {
   margin-top: 0;
 }
 
@@ -2910,7 +2910,7 @@ body.theme-light .tos-series-rate {
   gap: 14px;
 }
 
-.tos-editor .tos-editor-rows > .tos-editor-row.is-card-row {
+.tos-editor .tos-editor-rows>.tos-editor-row.is-card-row {
   flex-direction: column;
   align-items: stretch;
   gap: 12px;
@@ -2923,20 +2923,20 @@ body.theme-light .tos-series-rate {
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
-.tos-editor .tos-editor-rows > .tos-editor-row.is-card-row:focus-within {
+.tos-editor .tos-editor-rows>.tos-editor-row.is-card-row:focus-within {
   border-color: color-mix(in srgb, var(--tos-cyan-soft) 48%, var(--background-modifier-border));
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 
-.theme-light .tos-editor .tos-editor-rows > .tos-editor-row.is-card-row {
+.theme-light .tos-editor .tos-editor-rows>.tos-editor-row.is-card-row {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
-.tos-editor .tos-editor-rows > .tos-editor-row.is-card-row.is-ban-card:focus-within {
+.tos-editor .tos-editor-rows>.tos-editor-row.is-card-row.is-ban-card:focus-within {
   border-color: color-mix(in srgb, var(--tos-red) 48%, var(--background-modifier-border));
 }
 
-.tos-editor .tos-editor-rows > .tos-editor-row.is-card-row .tos-editor-field-label {
+.tos-editor .tos-editor-rows>.tos-editor-row.is-card-row .tos-editor-field-label {
   display: block;
 }
 
@@ -3062,8 +3062,8 @@ body.theme-light .tos-series-rate {
   flex: 0 0 auto;
 }
 
-.tos-editor .tos-editor-rows > .tos-editor-row.is-card-row .tos-editor-move,
-.tos-editor .tos-editor-rows > .tos-editor-row.is-card-row .tos-editor-del {
+.tos-editor .tos-editor-rows>.tos-editor-row.is-card-row .tos-editor-move,
+.tos-editor .tos-editor-rows>.tos-editor-row.is-card-row .tos-editor-del {
   margin-top: 0;
   height: 26px;
   min-width: 26px;
@@ -3113,17 +3113,17 @@ body.theme-light .tos-series-rate {
 }
 
 @container tos-ed (max-width: 679px) {
-  .tos-editor .tos-editor-rows > .tos-editor-row:not(:first-child) .tos-editor-field-label {
+  .tos-editor .tos-editor-rows>.tos-editor-row:not(:first-child) .tos-editor-field-label {
     display: block;
   }
 
-  .tos-editor .tos-editor-rows > .tos-editor-row:first-child .tos-editor-move,
-  .tos-editor .tos-editor-rows > .tos-editor-row:first-child .tos-editor-del {
+  .tos-editor .tos-editor-rows>.tos-editor-row:first-child .tos-editor-move,
+  .tos-editor .tos-editor-rows>.tos-editor-row:first-child .tos-editor-del {
     margin-top: 0;
   }
 }
 
-.theme-light :is(.tos-trade-modal, .tos-card-cfg-modal, .tos-wizard) .tos-field > span,
+.theme-light :is(.tos-trade-modal, .tos-card-cfg-modal, .tos-wizard) .tos-field>span,
 .theme-light .tos-editor-label,
 .theme-light .tos-editor-field-label,
 .theme-light .tos-ed-card-static-lbl {
@@ -4317,17 +4317,15 @@ button.tos-diag-action-btn.is-primary:hover,
   height: 14px;
   cursor: nwse-resize;
   opacity: 0.55;
-  background: linear-gradient(
-    135deg,
-    transparent 45%,
-    var(--text-muted) 45%,
-    var(--text-muted) 55%,
-    transparent 55%,
-    transparent 72%,
-    var(--text-muted) 72%,
-    var(--text-muted) 82%,
-    transparent 82%
-  );
+  background: linear-gradient(135deg,
+      transparent 45%,
+      var(--text-muted) 45%,
+      var(--text-muted) 55%,
+      transparent 55%,
+      transparent 72%,
+      var(--text-muted) 72%,
+      var(--text-muted) 82%,
+      transparent 82%);
   transition: opacity 120ms ease;
 }
 
@@ -4488,12 +4486,12 @@ button.tos-video-chip.is-active {
   align-items: start;
 }
 
-.tos-card.is-stage-pre-split:not(.is-collapsed) > .tos-panel-hdr {
+.tos-card.is-stage-pre-split:not(.is-collapsed)>.tos-panel-hdr {
   grid-column: 1 / -1;
   margin-bottom: 0;
 }
 
-.tos-card.is-stage-pre-split > .tos-strat-block {
+.tos-card.is-stage-pre-split>.tos-strat-block {
   margin-top: 0;
 }
 
@@ -4506,6 +4504,7 @@ button.tos-video-chip.is-active {
 }
 
 @media (max-width: 780px) {
+
   .tos-card.is-stage-pre-split:not(.is-collapsed),
   .tos-card.is-stage-full .tos-timeline.tos-tl-cards {
     grid-template-columns: 1fr;
@@ -4613,7 +4612,7 @@ button.tos-video-chip.is-active {
 }
 
 /* 取消 Obsidian 任務清單打勾後的刪除線，保留可點擊互動與清晰閱讀感 */
-.markdown-preview-view ul > li.task-list-item.is-checked,
+.markdown-preview-view ul>li.task-list-item.is-checked,
 .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="x"],
 .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="X"] {
   text-decoration: none !important;
@@ -4647,18 +4646,9 @@ button.tos-video-chip.is-active {
   white-space: nowrap;
 }
 
-.tos-kanban-px-right {
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.tos-kanban-px-right .tos-kanban-hold {
-  margin-left: 0;
-}
-
 .tos-kanban-disc-row {
   gap: 5px;
-  justify-content: flex-start;
+  justify-content: flex-end;
 }
 
 .tos-kanban-attr-row {
