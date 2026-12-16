@@ -4236,15 +4236,18 @@ class TradingOSView extends ItemView {
 
         if (this.kanbanCompact) continue;
 
-        // 第 4 行：左側 價位軌跡 (進 → 出，懸停看 SL/TP/障礙) ｜ 右側 ⏱️ 持倉時間
+        // 第 4 行：左側 價位軌跡 (進 → 出) ｜ 右側 ⏱️ 持倉時間（整行懸停皆可看 SL/TP/障礙）
         const pxRow = card.createDiv({ cls: "tos-kanban-top" });
         const priceInfo = t.isOpen
           ? `進 ${t.entryPrice || "-"} ｜ SL ${t.sl || "-"} ｜ TP ${t.tp || "-"}`
           : `進 ${t.entryPrice || "-"} → 出 ${t.exitPrice || "-"}`;
+        const pxTip = `SL ${t.sl || "-"} ｜ TP ${t.tp || "-"}${t.obstacle ? ` ｜ 障礙 ${t.obstacle}` : ""}`;
+        pxRow.title = pxTip;
         const pxSpan = pxRow.createSpan({ cls: "tos-kanban-px", text: priceInfo });
-        pxSpan.title = `SL ${t.sl || "-"} ｜ TP ${t.tp || "-"}${t.obstacle ? ` ｜ 障礙 ${t.obstacle}` : ""}`;
+        pxSpan.title = pxTip;
         if (!t.isOpen && t.holdingTime && t.holdingTime !== "-") {
-          pxRow.createSpan({ cls: "tos-kanban-hold", text: `⏱️ ${t.holdingTime}` });
+          const holdSpan = pxRow.createSpan({ cls: "tos-kanban-hold", text: `⏱️ ${t.holdingTime}` });
+          holdSpan.title = pxTip;
         }
 
         // 第 5 行：風控紀律徽章（BE / -0.5R / 2K撤 / 過夜減半，視覺升級版靠左排列）
