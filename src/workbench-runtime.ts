@@ -4231,12 +4231,14 @@ class TradingOSView extends ItemView {
 
         if (this.kanbanCompact) continue;
 
-        // 第 4 行：價位軌跡 (進 → 出)
+        // 第 4 行：價位軌跡 (進 → 出 ＋ 持倉時間，懸停看 SL/TP/障礙)
         const pxRow = card.createDiv({ cls: "tos-kanban-top" });
+        const holdSuffix = !t.isOpen && t.holdingTime && t.holdingTime !== "-" ? ` · ⏱️ ${t.holdingTime}` : "";
         const priceInfo = t.isOpen
           ? `進 ${t.entryPrice || "-"} ｜ SL ${t.sl || "-"} ｜ TP ${t.tp || "-"}`
-          : `進 ${t.entryPrice || "-"} → 出 ${t.exitPrice || "-"}`;
-        pxRow.createSpan({ cls: "tos-kanban-px", text: priceInfo });
+          : `進 ${t.entryPrice || "-"} → 出 ${t.exitPrice || "-"}${holdSuffix}`;
+        const pxSpan = pxRow.createSpan({ cls: "tos-kanban-px", text: priceInfo });
+        pxSpan.title = `SL ${t.sl || "-"} ｜ TP ${t.tp || "-"}${t.obstacle ? ` ｜ 障礙 ${t.obstacle}` : ""}`;
 
         // 第 5 行：風控紀律徽章（BE / -0.5R / 2K撤 / 過夜減半，獨立一行靠左對齊）
         if (t.be || t.halfRisk || t.cancel2k || t.overnightHalf) {
@@ -4247,11 +4249,21 @@ class TradingOSView extends ItemView {
           if (t.overnightHalf) discRow.createSpan({ cls: "tos-ktag is-ok", text: "過夜減半" });
         }
 
-        // 第 6 行：膠囊標籤（策略 · 評級 · 手數）
+        // 第 6 行：膠囊標籤（策略 · 時段 · 評級 · 手數 · 缺圖提示）
         const tagsRow = card.createDiv({ cls: "tos-kanban-tags" });
         if (t.setup && t.setup !== "-") tagsRow.createSpan({ cls: "tos-ktag", text: t.setup });
-        if (t.grade && t.grade !== "-") tagsRow.createSpan({ cls: "tos-ktag", text: t.grade });
+        if (t.session && t.session !== "未填" && t.session !== "-") {
+          const shortSess = t.session.replace(/盤$/, "");
+          tagsRow.createSpan({ cls: "tos-ktag", text: shortSess });
+        }
+        if (t.grade && t.grade !== "-" && t.grade !== "未評級") {
+          tagsRow.createSpan({ cls: "tos-ktag", text: t.grade });
+        }
         if (t.lots) tagsRow.createSpan({ cls: "tos-ktag", text: `${t.lots}手` });
+        const hasShotEmbed = (this.app.metadataCache.getFileCache(t.file)?.embeds?.length || 0) > 0;
+        if (!hasShotEmbed) {
+          tagsRow.createSpan({ cls: "tos-ktag is-warn", text: "📷缺圖", title: "原檔尚未貼入入場/出場截圖" });
+        }
 
         // 第 5 行：備註（最多 2 行截斷，hover 看全文）
         if (t.notes) {
