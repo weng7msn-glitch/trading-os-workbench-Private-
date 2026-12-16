@@ -1807,50 +1807,91 @@ body.theme-light .tos-wizard-step.active {
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-item {
-  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 78%, transparent);
-  border-left-width: 1px;
+  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 80%, transparent);
+  border-left-width: 3px;
   border-left-style: solid;
-  background: color-mix(in srgb, var(--background-secondary) 68%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--background-secondary) 75%, transparent);
   font-variant-numeric: tabular-nums;
-  padding: 7px 10px;
+  padding: 9px 12px;
+  gap: 5px;
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-k {
-  font-size: var(--tos-fs-micro);
+  font-size: var(--tos-fs-fine);
   font-weight: 700;
-  color: var(--tos-text-dim);
+  color: var(--text-muted);
+  line-height: 1.35;
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-v {
   font-size: var(--tos-fs-body);
   font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.4;
+}
+
+.theme-light .tos-sizer-rstrip-2 .tos-rstrip-v {
   color: var(--text-normal);
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-item.is-risk {
-  border-left-color: var(--tos-cyan);
+  border-left-color: #38bdf8;
+  background: color-mix(in srgb, #38bdf8 8%, var(--background-secondary));
+}
+
+.tos-sizer-rstrip-2 .tos-rstrip-item.is-risk .tos-rstrip-k {
+  color: #7dd3fc;
+}
+
+.theme-light .tos-sizer-rstrip-2 .tos-rstrip-item.is-risk .tos-rstrip-k {
+  color: #0369a1;
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-item.is-target {
-  border-left-color: var(--tos-accent-green);
+  border-left-color: #34d399;
+  background: color-mix(in srgb, #34d399 8%, var(--background-secondary));
+}
+
+.tos-sizer-rstrip-2 .tos-rstrip-item.is-target .tos-rstrip-k {
+  color: #6ee7b7;
+}
+
+.theme-light .tos-sizer-rstrip-2 .tos-rstrip-item.is-target .tos-rstrip-k {
+  color: #047857;
 }
 
 .tos-sizer-rstrip-2 .tos-rstrip-item.is-target .tos-rstrip-v {
-  color: var(--tos-title-green);
+  color: #d1fae5;
 }
 
 .theme-light .tos-sizer-rstrip-2 .tos-rstrip-item.is-target .tos-rstrip-v {
-  color: var(--tos-title-green-light);
+  color: #065f46;
 }
 
 .tos-sizer-rule-note {
-  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 78%, transparent);
-  border-left: 1px solid var(--tos-red);
-  background: color-mix(in srgb, var(--tos-red) 4%, transparent);
-  color: color-mix(in srgb, var(--text-normal) 88%, transparent);
-  font-size: var(--tos-fs-fine);
+  border: 1px solid color-mix(in srgb, #f87171 28%, var(--background-modifier-border));
+  border-left: 3px solid #f87171;
+  border-radius: 8px;
+  background: rgba(248, 113, 113, 0.1);
+  color: #fee2e2;
+  font-size: var(--tos-fs-body);
   font-weight: 600;
-  padding: 7px 10px;
+  line-height: 1.45;
+  padding: 9px 12px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tos-sizer-rule-note:hover {
+  background: rgba(248, 113, 113, 0.16);
+  border-color: color-mix(in srgb, #f87171 50%, var(--background-modifier-border));
+}
+
+.theme-light .tos-sizer-rule-note {
+  border-color: color-mix(in srgb, #dc2626 28%, var(--background-modifier-border));
+  border-left-color: #dc2626;
+  background: rgba(220, 38, 38, 0.06);
+  color: #991b1b;
 }
 
 /* 策略聖經：進場硬標準與否決紅線視覺精緻化 */
