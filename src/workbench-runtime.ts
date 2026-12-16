@@ -5179,6 +5179,8 @@ class TradingOSView extends ItemView {
     // 1. 頂部 5 條進度：📚 現代必修課 ＋ Gate 1～4（五關晉級主線 ＋ 同框底部焦點下一堂推進條）
     const pfNow = stats.northStar.pf;
     const g = ACTIVE_GATES;
+    const openCount = Array.isArray(stats.openTrades) ? stats.openTrades.length : 0;
+    const totalTradeCount = stats.tradeCount + openCount;
     const g3Ok = stats.tradeCount >= g.tradeGoal && pfNow > g.pfTarget;
     const courseTotal = Math.max(0, Number(stats.coursesTotal) || 0);
     const courseOk = courseTotal > 0 && stats.coursesDone >= courseTotal;
@@ -5196,7 +5198,22 @@ class TradingOSView extends ItemView {
       },
       { step: "02", key: "hw", name: "裸 K 畫圖", cur: stats.hwCount, goal: g.hwGoal, unit: "張", ok: stats.hwCount >= g.hwGoal, need: `目標累積 ${g.hwGoal} 張 HW`, run: () => this.createCard("hw") },
       { step: "03", key: "pb", name: "A+ 圖庫", cur: stats.pbCount, goal: g.pbGoal, unit: "張", ok: stats.pbCount >= g.pbGoal, need: `目標累積 ${g.pbGoal} 張 PB`, run: () => this.createCard("pb") },
-      { step: "04", key: "trade", name: "百單模擬", cur: stats.tradeCount, goal: g.tradeGoal, unit: "筆", ok: g3Ok, need: `${g.tradeGoal} 筆＋PF > ${g.pfTarget}（現 ${pfNow.toFixed(2)}）`, run: () => this.createCard("trade") },
+      {
+        step: "04",
+        key: "trade",
+        name: "百單模擬",
+        cur: totalTradeCount,
+        goal: g.tradeGoal,
+        unit: "筆",
+        ok: g3Ok,
+        need: openCount > 0
+          ? `已結算 ${stats.tradeCount} · 持倉 ${openCount}｜PF > ${g.pfTarget}（現 ${pfNow.toFixed(2)}）`
+          : `${g.tradeGoal} 筆結算＋PF > ${g.pfTarget}（現 ${pfNow.toFixed(2)}）`,
+        run: () => {
+          this.activeTab = "ops";
+          this.render(false);
+        },
+      },
       { step: "05", key: "live", name: "微型真倉", cur: g3Ok ? 1 : 0, goal: 1, unit: "關", ok: false, need: "微型真倉實測 +15R", run: () => this.openNotePath("01_我的交易憲法與SOP/3_頂級交易員養成SOP.md") },
     ];
     const gateBlock = scratch.createDiv({ cls: "tos-card tos-gate-block" });
