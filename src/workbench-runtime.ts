@@ -792,8 +792,17 @@ class TradeEditModal extends Modal {
     };
     const cbBe = makeFlag("BE 保本", this.trade.be).cb;
     const cbHalf = makeFlag("-0.5R 砍半", this.trade.halfRisk).cb;
+    const cb2k = makeFlag("2K 撤單", false).cb;
+    const cbOvernight = makeFlag("過夜減半", false).cb;
     const compFlag = makeFlag("行為合規", this.trade.compliant);
     const cbComp = compFlag.cb;
+
+    this.app.vault.read(this.trade.file).then((bodyText) => {
+      const m2k = bodyText.match(/^- (\[[xX ]\]|✅|⬜) \*\*2K 撤單\*\*/m);
+      if (m2k) cb2k.checked = m2k[1].toLowerCase().includes("x") || m2k[1] === "✅";
+      const mOv = bodyText.match(/^- (\[[xX ]\]|✅|⬜) \*\*過夜減半\*\*/m);
+      if (mOv) cbOvernight.checked = mOv[1].toLowerCase().includes("x") || mOv[1] === "✅";
+    }).catch(() => {});
 
     const vacWrap = sec4.createDiv({ cls: "tos-field" });
     vacWrap.createSpan({ text: "💉 違紀疫苗標籤（勾選即鎖定為違紀，計入錯題次數）" });
@@ -892,10 +901,14 @@ class TradeEditModal extends Modal {
 
         await this.app.vault.process(this.trade.file, (text) => {
           let out = text;
-          const markHalf = cbHalf.checked ? "✅" : "⬜";
-          const markBe = cbBe.checked ? "✅" : "⬜";
+          const mark2k = cb2k.checked ? "[x]" : "[ ]";
+          const markHalf = cbHalf.checked ? "[x]" : "[ ]";
+          const markBe = cbBe.checked ? "[x]" : "[ ]";
+          const markOv = cbOvernight.checked ? "[x]" : "[ ]";
+          out = out.replace(/^- (?:\[[xX ]\]|✅|⬜) (\*\*2K 撤單\*\*)/m, `- ${mark2k} $1`);
           out = out.replace(/^- (?:\[[xX ]\]|✅|⬜) (\*\*減半 `-0\.5R`\*\*)/m, `- ${markHalf} $1`);
           out = out.replace(/^- (?:\[[xX ]\]|✅|⬜) (\*\*推平保 `BE`\*\*)/m, `- ${markBe} $1`);
+          out = out.replace(/^- (?:\[[xX ]\]|✅|⬜) (\*\*過夜減半\*\*)/m, `- ${markOv} $1`);
           const pickedErr = vacChecks.filter((x) => x.cb.checked).map((x) => `#${x.tag}`);
           const outcomeText = [
             oc,
@@ -2177,7 +2190,7 @@ class TradingOSView extends ItemView {
           .replace(/前方障礙_Obstacle:\s*[^\r\n]*/, `前方障礙_Obstacle: ${opts.obstacle ?? 0}`);
 
         if (opts.l0Passed) {
-          content = content.replace(/^- (?:\[ \]|⬜) (\*\*【是非 \d+】)/gm, "- ✅ $1");
+          content = content.replace(/^- (?:\[ \]|⬜) (\*\*【是非 \d+】)/gm, "- [x] $1");
         }
         const summaryParts = [opts.d1Note, opts.h4Note, opts.m5Note].filter(Boolean);
         if (summaryParts.length) {

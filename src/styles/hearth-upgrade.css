@@ -4611,3 +4611,12 @@ button.tos-video-chip.is-active {
   color: var(--text-muted);
   font-weight: 500;
 }
+
+/* 取消 Obsidian 任務清單打勾後的刪除線，保留可點擊互動與清晰閱讀感 */
+.markdown-preview-view ul > li.task-list-item.is-checked,
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="x"],
+.markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="X"] {
+  text-decoration: none !important;
+  color: var(--text-normal) !important;
+  opacity: 1 !important;
+}
