@@ -2266,7 +2266,9 @@ class TradingOSView extends ItemView {
 
         if (opts.l0Passed) {
           if (Array.isArray(opts.gateLines) && opts.gateLines.length) {
-            const gateBlock = opts.gateLines.map((g) => `- [x] **${g.title}**：${g.desc}`).join("\n");
+            const gateBlock = opts.gateLines
+              .map((g) => (g.desc && g.desc !== g.title ? `- [x] **${g.title}**：${g.desc}` : `- [x] **${g.title}**`))
+              .join("\n");
             content = content.replace(
               /(## 1️⃣ 開單前 L0 核對（全過才准建卡）\r?\n\r?\n)[\s\S]*?(?=\r?\n## 2️⃣)/,
               `$1${gateBlock}\n`
@@ -3620,7 +3622,7 @@ class TradingOSView extends ItemView {
         async (payload) => {
           const gateLines = [
             ...ACTIVE_CONSTITUTION.map((x) => ({ title: x.title, desc: x.desc || "" })),
-            ...stratChecks.map((c) => ({ title: c.lbl || stripRich(c.txt), desc: stripRich(c.txt) })),
+            ...stratChecks.map((c) => ({ title: c.title || stripRich(c.txt), desc: stripRich(c.txt) })),
           ];
           await this.createCard("trade", { ...payload, gateLines });
         }
