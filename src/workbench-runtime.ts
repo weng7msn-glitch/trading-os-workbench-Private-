@@ -4186,15 +4186,44 @@ class TradingOSView extends ItemView {
         const isBadTrade = !t.isOpen && !t.compliant;
         const card = colEl.createDiv({ cls: "tos-kanban-item" });
 
-        // 第 0 行：左側 單號日期 (26_12_04_004) ｜ 右側 📷缺圖（左）＋ ✏️ 結算 / 編輯按鈕（右）
+        // 第 0 行：左側 單號日期 (26_12_04_004) ｜ 右側 📷缺進/出（左）＋ ✏️ 結算 / 編輯按鈕（右）
         const dtFallback = ((t.isOpen ? t.openStr : t.closeStr) || "").slice(2, 10).replace(/-/g, "_") || t.name;
         const row0Id = formatTradeId(t.name, dtFallback);
         const row0 = card.createDiv({ cls: "tos-kanban-top" });
         row0.createSpan({ cls: "tos-kanban-date-id", text: row0Id });
         const row0Right = row0.createDiv({ cls: "tos-row tos-kanban-row0-right" });
-        const hasShotEmbed = (this.app.metadataCache.getFileCache(t.file)?.embeds?.length || 0) > 0;
-        if (!hasShotEmbed) {
-          row0Right.createSpan({ cls: "tos-kanban-miss-shot", text: "📷缺圖", title: "原檔尚未貼入入場/出場截圖" });
+        const cache = this.app.metadataCache.getFileCache(t.file);
+        const embeds = cache?.embeds || [];
+        const headings = cache?.headings || [];
+        const entryH = headings.find((h) => h.heading.includes("入場截圖"));
+        const exitH = headings.find((h) => h.heading.includes("出場截圖"));
+        const entryLine = entryH ? entryH.position.start.line : -1;
+        const exitLine = exitH ? exitH.position.start.line : -1;
+        const hasEntryShot = entryLine >= 0
+          ? embeds.some((e) => e.position.start.line > entryLine && (exitLine < 0 || e.position.start.line < exitLine))
+          : embeds.length > 0;
+        const hasExitShot = exitLine >= 0
+          ? embeds.some((e) => e.position.start.line > exitLine)
+          : false;
+        let missShotText = "";
+        let missShotTitle = "";
+        if (t.isOpen) {
+          if (!hasEntryShot) {
+            missShotText = "📷 缺進";
+            missShotTitle = "尚未貼入「入場截圖」";
+          }
+        } else if (!hasEntryShot && !hasExitShot) {
+          missShotText = "📷 缺進/出";
+          missShotTitle = "尚未貼入「入場截圖」與「出場截圖」";
+        } else if (!hasEntryShot) {
+          missShotText = "📷 缺進";
+          missShotTitle = "尚未貼入「入場截圖」（出場圖已貼）";
+        } else if (!hasExitShot) {
+          missShotText = "📷 缺出";
+          missShotTitle = "尚未貼入「出場截圖」（入場圖已貼）";
+        }
+        if (missShotText) {
+          row0Right.createSpan({ cls: "tos-kanban-miss-shot", text: missShotText, title: missShotTitle });
         }
         const editBtn = row0Right.createEl("button", { cls: "tos-kanban-edit-btn", text: "✏️", title: "結算 / 編輯" });
         editBtn.onclick = () => openEdit(t);
