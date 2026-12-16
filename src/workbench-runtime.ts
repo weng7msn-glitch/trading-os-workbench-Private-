@@ -802,6 +802,10 @@ class TradeEditModal extends Modal {
       if (m2k) cb2k.checked = m2k[1].toLowerCase().includes("x") || m2k[1] === "✅";
       const mOv = bodyText.match(/^- (\[[xX ]\]|✅|⬜) \*\*過夜減半\*\*/m);
       if (mOv) cbOvernight.checked = mOv[1].toLowerCase().includes("x") || mOv[1] === "✅";
+      const mHalf = bodyText.match(/^- (\[[xX ]\]|✅|⬜) \*\*減半 `-0\.5R`\*\*/m);
+      if (mHalf && (mHalf[1].toLowerCase().includes("x") || mHalf[1] === "✅")) cbHalf.checked = true;
+      const mBe = bodyText.match(/^- (\[[xX ]\]|✅|⬜) \*\*推平保 `BE`\*\*/m);
+      if (mBe && (mBe[1].toLowerCase().includes("x") || mBe[1] === "✅")) cbBe.checked = true;
     }).catch(() => {});
 
     const vacWrap = sec4.createDiv({ cls: "tos-field" });
@@ -2190,7 +2194,15 @@ class TradingOSView extends ItemView {
           .replace(/前方障礙_Obstacle:\s*[^\r\n]*/, `前方障礙_Obstacle: ${opts.obstacle ?? 0}`);
 
         if (opts.l0Passed) {
-          content = content.replace(/^- (?:\[ \]|⬜) (\*\*【是非 \d+】)/gm, "- [x] $1");
+          if (Array.isArray(opts.gateLines) && opts.gateLines.length) {
+            const gateBlock = opts.gateLines.map((g) => `- [x] **${g.title}**：${g.desc}`).join("\n");
+            content = content.replace(
+              /(## 1️⃣ 開單前 L0 核對（全過才准建卡）\r?\n\r?\n)[\s\S]*?(?=\r?\n## 2️⃣)/,
+              `$1${gateBlock}\n`
+            );
+          } else {
+            content = content.replace(/^- (?:\[ \]|⬜) (\*\*)/gm, "- [x] $1");
+          }
         }
         const summaryParts = [opts.d1Note, opts.h4Note, opts.m5Note].filter(Boolean);
         if (summaryParts.length) {
@@ -3538,7 +3550,11 @@ class TradingOSView extends ItemView {
           gateLabel: `${passed}/${totalGate}`,
         },
         async (payload) => {
-          await this.createCard("trade", payload);
+          const gateLines = [
+            ...ACTIVE_CONSTITUTION.map((x) => ({ title: x.title, desc: x.desc || "" })),
+            ...stratChecks.map((c) => ({ title: c.lbl || stripRich(c.txt), desc: stripRich(c.txt) })),
+          ];
+          await this.createCard("trade", { ...payload, gateLines });
         }
       ).open();
     };
