@@ -806,6 +806,19 @@ class TradeEditModal extends Modal {
       if (mHalf && (mHalf[1].toLowerCase().includes("x") || mHalf[1] === "✅")) cbHalf.checked = true;
       const mBe = bodyText.match(/^- (\[[xX ]\]|✅|⬜) \*\*推平保 `BE`\*\*/m);
       if (mBe && (mBe[1].toLowerCase().includes("x") || mBe[1] === "✅")) cbBe.checked = true;
+
+      const pickSec2 = (label) => {
+        const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const m = bodyText.match(new RegExp(`^(?:- |\\d+\\. )\\*\\*${esc}\\*\\*：(.*)$`, "m"));
+        return m ? m[1].trim() : "";
+      };
+      edD1.value = pickSec2("D1 偏向");
+      edH4.value = pickSec2("4H / 1H 結構與 EMA 50");
+      edM5.value = pickSec2("5M / 1H 入場觸發點");
+      edDev1.value = pickSec2("最大潛在盲點 1");
+      edDev2.value = pickSec2("最大潛在盲點 2");
+      edDef.value = pickSec2("防禦對策");
+      sec2Loaded = true;
     }).catch(() => {});
 
     const vacWrap = sec4.createDiv({ cls: "tos-field" });
@@ -844,6 +857,25 @@ class TradeEditModal extends Modal {
     notesInp.rows = 3;
     notesInp.placeholder = "輸入檢討備註（儲存時自動加上 💉 前綴）";
     notesInp.value = this.trade.notes || "";
+
+    // 分區 5：2️⃣ 進場邏輯＆風險盲點（預設折疊，雙向同步第 2 節內文）
+    const secLogic = scrollBody.createEl("details", { cls: "tos-ed-group" });
+    const secLogicSum = secLogic.createEl("summary", { cls: "tos-ed-group-head", attr: { style: "cursor:pointer;list-style:none;" } });
+    secLogicSum.createDiv({ cls: "tos-ed-group-title", text: "📝 2️⃣ 進場邏輯＆風險盲點（展開可編輯）" });
+    const logicGrid = secLogic.createDiv({ cls: "tos-trade-grid-2", attr: { style: "margin-top:8px;" } });
+    const edD1 = addField(logicGrid, "D1 偏向", document.createElement("input"));
+    edD1.type = "text";
+    const edH4 = addField(logicGrid, "4H / 1H 結構與 EMA 50", document.createElement("input"));
+    edH4.type = "text";
+    const edM5 = addField(logicGrid, "5M / 1H 入場觸發點", document.createElement("input"));
+    edM5.type = "text";
+    const edDev1 = addField(logicGrid, "最大潛在盲點 1", document.createElement("input"));
+    edDev1.type = "text";
+    const edDev2 = addField(logicGrid, "最大潛在盲點 2", document.createElement("input"));
+    edDev2.type = "text";
+    const edDef = addField(logicGrid, "防禦對策", document.createElement("input"));
+    edDef.type = "text";
+    let sec2Loaded = false;
 
     const btns = contentEl.createDiv({ cls: "tos-editor-foot tos-editor-foot-split" });
     const btnsLeft = btns.createDiv({ cls: "tos-row" });
@@ -907,6 +939,29 @@ class TradeEditModal extends Modal {
 
         await this.app.vault.process(this.trade.file, (text) => {
           let out = text;
+          const setSec2Line = (prefix, label, val) => {
+            const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const re = new RegExp(`^(${prefix}\\*\\*${esc}\\*\\*：).*$`, "m");
+            if (re.test(out)) {
+              out = out.replace(re, `$1${val ? " " + val.trim() : ""}`);
+            }
+          };
+          const newSl = Number(slInp.value) || 0;
+          const newTp = Number(tpInp.value) || 0;
+          const newObs = Number(obsInp.value) || 0;
+          if (newTp > 0 || newSl > 0) {
+            const tpSlTxt = `TP ${newTp}${newObs > 0 ? `（障礙 ${newObs} 前）` : ""} ／ SL ${newSl}`;
+            setSec2Line("- ", "止盈／止損依據", tpSlTxt);
+          }
+          if (sec2Loaded) {
+            setSec2Line("- ", "D1 偏向", edD1.value);
+            setSec2Line("- ", "4H / 1H 結構與 EMA 50", edH4.value);
+            setSec2Line("- ", "5M / 1H 入場觸發點", edM5.value);
+            setSec2Line("1\\. ", "最大潛在盲點 1", edDev1.value);
+            setSec2Line("2\\. ", "最大潛在盲點 2", edDev2.value);
+            setSec2Line("3\\. ", "防禦對策", edDef.value);
+          }
+
           const mark2k = cb2k.checked ? "[x]" : "[ ]";
           const markHalf = cbHalf.checked ? "[x]" : "[ ]";
           const markBe = cbBe.checked ? "[x]" : "[ ]";
@@ -1093,9 +1148,17 @@ class PreTradeCreateModal extends Modal {
     m5Inp.type = "text";
     m5Inp.placeholder = "例：5M BOS 回踩未測 OB / OTE";
 
-    const devilInp = addField(mtfGrid, "魔鬼代言人（最大盲點 1）", document.createElement("input"));
-    devilInp.type = "text";
-    devilInp.placeholder = "下單前自問最大風險或對策（選填）";
+    const devilInp1 = addField(mtfGrid, "最大潛在盲點 1（魔鬼代言人）", document.createElement("input"));
+    devilInp1.type = "text";
+    devilInp1.placeholder = "例：距離某數據或障礙過近（選填）";
+
+    const devilInp2 = addField(mtfGrid, "最大潛在盲點 2（選填）", document.createElement("input"));
+    devilInp2.type = "text";
+    devilInp2.placeholder = "第二個可能導致虧損的風險點";
+
+    const defenseInp = addField(mtfGrid, "防禦對策（選填）", document.createElement("input"));
+    defenseInp.type = "text";
+    defenseInp.placeholder = "例：嚴守 2K 撤單、0.9R 砍半、Pivot 推 BE";
 
     const btns = contentEl.createDiv({ cls: "tos-editor-foot" });
     const cancelBtn = btns.createEl("button", { text: "取消（不建卡）" });
@@ -1129,7 +1192,9 @@ class PreTradeCreateModal extends Modal {
         d1Note: d1Inp.value.trim(),
         h4Note: h4Inp.value.trim(),
         m5Note: m5Inp.value.trim(),
-        devilNote: devilInp.value.trim(),
+        devilNote1: devilInp1.value.trim(),
+        devilNote2: devilInp2.value.trim(),
+        defenseNote: defenseInp.value.trim(),
       });
     };
   }
@@ -2227,7 +2292,9 @@ class TradingOSView extends ItemView {
           const tpSlNote = `TP ${opts.tp}${opts.obstacle ? `（障礙 ${opts.obstacle} 前）` : ""} ／ SL ${opts.sl}`;
           setMdLine("- ", "止盈／止損依據", tpSlNote);
         }
-        setMdLine("1\\. ", "最大潛在盲點 1", opts.devilNote);
+        setMdLine("1\\. ", "最大潛在盲點 1", opts.devilNote1 || opts.devilNote);
+        setMdLine("2\\. ", "最大潛在盲點 2", opts.devilNote2);
+        setMdLine("3\\. ", "防禦對策", opts.defenseNote);
       } else {
         content = `---\ntype: trade-log\nstatus: open\n商品_Symbol: ${sym}\n市場_Market: ${market}\n交易策略_Setup: ${defaultSetup}\n交易時段_Session: ${curSession}\n開倉時間_Open_Trade: ${nowTime}\nLot_Size: ${calcLots}\n風險_Risk_Pct: ${this.calcState.riskPct}\n帳戶餘額_Account_Balance: ${this.calcState.balance}\n---\n# ${code}\n`;
       }
