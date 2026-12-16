@@ -3580,30 +3580,30 @@ class TradingOSView extends ItemView {
       const fmtSignedUsd = (v) => `${v >= 0 ? "+" : "-"}$${Math.abs(v).toFixed(0)}`;
       const fallbackGuides = {
         reversion: {
-          leftLabel: "🛡️ 浮盈達 +1R 時，止損推一半",
+          leftLabel: "🛡️ 浮盈 +1R（止損推一半）",
           leftR: 1,
           leftRiskMult: -0.5,
           leftDesc: "最多只虧 {usd}",
-          rightLabel: "🎯 目標 1:3R 全部止盈",
+          rightLabel: "🎯 目標 1:3R（全部止盈）",
           rightR: 3,
           rightDesc: "全平賺 {usd}",
           ruleNote: "📌 碰到第 1 個 Pivot 立刻將止損推至成本價 (BE)｜動能回流嚴禁提前平倉一部分",
         },
         squeeze: {
-          leftLabel: "💰 浮盈達 +1.2R 時，先平 25% 倉",
+          leftLabel: "💰 浮盈 +1.2R（先平 25%）",
           leftR: 1.2,
           leftRiskMult: 0.3,
           leftDesc: "先入袋 {usd}",
-          rightLabel: "🎯 目標 4R 斐波分批止盈",
+          rightLabel: "🎯 目標 4R（斐波鎖 75%）",
           rightR: 4,
           rightDesc: "鎖利 75% 賺 {usd}",
           ruleNote: "📌 0721 收盤掛 Limit：超過 2 根 K 未進場，或先碰到 +1.2R，立即撤單",
         },
         v7: {
-          leftLabel: "🛡️ 1:1.3R 安全停損門檻",
+          leftLabel: "🛡️ 1:1.3R（安全停損門檻）",
           leftR: 1.3,
           leftRiskMult: 1.3,
-          leftDesc: "達標 ({usd}) 才准開單",
+          leftDesc: "達標 ({usd}) 才開單",
           rightLabel: "🎯 目標 1:2R ～ 1:3R 止盈",
           rightR: 3,
           rightDesc: "賺 {usd}",
@@ -3616,13 +3616,14 @@ class TradingOSView extends ItemView {
       const rightUsdStr = fmtSignedUsd(riskUsd * (Number(sg.rightR) || 0));
       const leftNoteTxt = String(sg.leftDesc || "").replace(/\{usd\}/g, leftUsdStr);
       const rightNoteTxt = String(sg.rightDesc || "").replace(/\{usd\}/g, rightUsdStr);
+      const leftPrefix = curStrat.id === "v7" ? "空間達" : "浮盈";
       const leftVal = slPips > 0
-        ? `順走 +${(slPips * (Number(sg.leftR) || 1)).toFixed(1)} 點${leftNoteTxt ? ` → ${leftNoteTxt}` : ""}`
+        ? `${leftPrefix} +${(slPips * (Number(sg.leftR) || 1)).toFixed(1)} 點${leftNoteTxt ? ` → ${leftNoteTxt}` : ""}`
         : "-";
       const rightVal = slPips > 0
         ? (curStrat.id === "v7" && !curStrat.sizerGuide?.rightDesc
-            ? `順走 +${(slPips * 2).toFixed(0)} / +${(slPips * 3).toFixed(0)} 點 → 賺 +$${(riskUsd * 2).toFixed(0)} / +$${(riskUsd * 3).toFixed(0)}`
-            : `順走 +${(slPips * (Number(sg.rightR) || 3)).toFixed(1)} 點${rightNoteTxt ? ` → ${rightNoteTxt}` : ""}`)
+            ? `浮盈 +${(slPips * 2).toFixed(0)} / +${(slPips * 3).toFixed(0)} 點 → 賺 +$${(riskUsd * 2).toFixed(0)} / +$${(riskUsd * 3).toFixed(0)}`
+            : `浮盈 +${(slPips * (Number(sg.rightR) || 3)).toFixed(1)} 點${rightNoteTxt ? ` → ${rightNoteTxt}` : ""}`)
         : "-";
       addWidePill(sg.leftLabel, leftVal, "risk");
       addWidePill(sg.rightLabel, rightVal, "target");
