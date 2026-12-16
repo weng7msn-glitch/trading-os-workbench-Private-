@@ -192,7 +192,7 @@ const TIMESTAMP_TOPICS: Record<string, string> = {
   [`${NOTE_V5_D2}#45:03`]: "新第三招逆勢鎖 4H EMA50",
   [`${NOTE_V5_D3}#00:07`]: "由下而上四時框架構分工",
   [`${NOTE_V5_D3}#05:46`]: "15～100K 窄箱與三次觸碰",
-  [`${NOTE_V5_D3}#10:39`]: "8/21 EMA 順排與避開 200EMA",
+  [`${NOTE_V5_D3}#10:39`]: "8/21 EMA 順排與避開 200SMA",
   [`${NOTE_V5_D3}#15:42`]: "大實體撕裂最長影線破位",
   [`${NOTE_V5_D3}#19:15`]: "數據規避與 +1.2R 減倉 25%",
   [`${NOTE_V5_D3}#28:45`]: "4R 斐波鎖利 75% 與主動管理",
@@ -1131,7 +1131,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       tvBar(408, 290, 96, false, 276, 400, 22) +
       tvBar(460, 356, 68, false, 342, 438, 22) +
       badgeNo(310, 350, 30) +
-      // 右欄：遠離 8EMA 貼 4H 200EMA
+      // 右欄：遠離 8EMA 貼 4H 200SMA
       `<line x1="656" y1="226" x2="1126" y2="226" stroke="#f23645" stroke-width="3"/>` +
       `<path d="M670 510 Q890 458 1110 388" fill="none" stroke="#ffffff" stroke-width="3"/>` +
       tvBar(710, 426, 52, true, 412, 492, 22) +
@@ -1146,13 +1146,13 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="540" y="196" fill="#f23645" font-size="18" font-weight="700" text-anchor="end">PDH 昨日高點</text>` +
       `<text x="540" y="518" fill="#f23645" font-size="18" font-weight="700" text-anchor="end">PDL 昨日低點</text>` +
       `<text x="310" y="582" fill="#f23645" font-size="20" font-weight="800" text-anchor="middle">未破出邊界只會震盪・100% 跳過</text>` +
-      `<text x="875" y="64" fill="#f23645" font-size="30" font-weight="800" text-anchor="middle">遠離 8EMA 貼 200EMA</text>` +
+      `<text x="875" y="64" fill="#f23645" font-size="30" font-weight="800" text-anchor="middle">遠離 8EMA 貼 200SMA</text>` +
       badgeNo(1090, 54, 16) +
-      `<text x="1122" y="212" fill="#f23645" font-size="19" font-weight="800" text-anchor="end">4H 200EMA 強阻力</text>` +
+      `<text x="1122" y="212" fill="#f23645" font-size="19" font-weight="800" text-anchor="end">4H 200SMA 強阻力</text>` +
       `<text x="1108" y="424" fill="#ffffff" font-size="18" font-weight="700" text-anchor="end">8EMA 遠遠落後</text>` +
       `<text x="900" y="582" fill="#f23645" font-size="20" font-weight="800" text-anchor="middle">空間封死・堅決跳過</text>`
     ),
-    caption: "判：全程卡在 PDH/PDL 內來回震盪，且遠離 8EMA 貼臉 4H 200EMA",
+    caption: "判：全程卡在 PDH/PDL 內來回震盪，且遠離 8EMA 貼臉 4H 200SMA",
     guardrail: "嚴禁在昨日高低內對賭區間邊界，100% 跳過。",
     source: { label: "📺 0721 直播新規 · 23:04", notePath: NOTE_0721_RAW },
   },
@@ -1288,9 +1288,9 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
   },
   sq_obs: {
     imgCode: "BRK-06",
-    title: "數據避雷 ＋ 避開 4H 200EMA",
+    title: "數據避雷 ＋ 避開 4H 200SMA",
     svg: wrapSvg16x9(
-      // 雙欄對照：左＝貼 8EMA＋上方開闊＋0.5~1h 無數據 ✅ ｜ 右＝遠離 8EMA 貼臉 4H 200EMA ❌
+      // 雙欄對照：左＝貼 8EMA＋上方開闊＋0.5~1h 無數據 ✅ ｜ 右＝遠離 8EMA 貼臉 4H 200SMA ❌
       `<line x1="600" y1="18" x2="600" y2="657" stroke="#ffffff" stroke-width="3" stroke-opacity="0.75"/>` +
       // 左欄：上方空間開闊＋避開大數據
       `<line x1="74" y1="156" x2="544" y2="156" stroke="#089981" stroke-width="2" stroke-dasharray="8 6"/>` +
@@ -1301,7 +1301,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       tvBar(290, 326, 86, true, 312, 424, 24) +
       tvBar(342, 246, 82, true, 232, 340, 24) +
       `<line x1="380" y1="258" x2="466" y2="174" stroke="#089981" stroke-width="3" stroke-dasharray="8 5"/><polyline points="448,174 466,174 463,192" fill="none" stroke="#089981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` +
-      // 右欄：遠離 8EMA 貼 4H 200EMA
+      // 右欄：遠離 8EMA 貼 4H 200SMA
       `<line x1="656" y1="230" x2="1126" y2="230" stroke="#f23645" stroke-width="3"/>` +
       `<path d="M670 510 Q890 458 1110 388" fill="none" stroke="#ffffff" stroke-width="3"/>` +
       tvBar(710, 434, 48, true, 420, 494, 22) +
@@ -1315,13 +1315,13 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="540" y="142" fill="#089981" font-size="18" font-weight="800" text-anchor="end">上方無阻礙（0.5~1h 無大數據）</text>` +
       `<text x="520" y="366" fill="#ffffff" font-size="18" font-weight="700" text-anchor="end">緊貼 8EMA</text>` +
       `<text x="310" y="566" fill="#ffffff" font-size="19" font-weight="700" text-anchor="middle">美指等 09:30 後・高點差銅鉑金剔除</text>` +
-      `<text x="875" y="64" fill="#f23645" font-size="30" font-weight="800" text-anchor="middle">遠離 8EMA 貼 200EMA</text>` +
+      `<text x="875" y="64" fill="#f23645" font-size="30" font-weight="800" text-anchor="middle">遠離 8EMA 貼 200SMA</text>` +
       badgeNo(1090, 54, 16) +
-      `<text x="1122" y="216" fill="#f23645" font-size="19" font-weight="800" text-anchor="end">4H 200EMA 強阻力</text>` +
+      `<text x="1122" y="216" fill="#f23645" font-size="19" font-weight="800" text-anchor="end">4H 200SMA 強阻力</text>` +
       `<text x="1108" y="424" fill="#ffffff" font-size="18" font-weight="700" text-anchor="end">8EMA 遠遠落後</text>` +
       `<text x="900" y="566" fill="#f23645" font-size="20" font-weight="800" text-anchor="middle">數據將至先減平・雙障礙直接跳過</text>`
     ),
-    caption: "判：進場後 0.5～1 小時須避開重大數據（美指等 09:30 後）；禁：遠離 8EMA 卻貼近 4H 200EMA",
+    caption: "判：進場後 0.5～1 小時須避開重大數據（美指等 09:30 後）；禁：遠離 8EMA 卻貼近 4H 200SMA",
     guardrail: "破位單止損須避開所有 EMA200 之外，防回踩掃流動性。",
     source: { label: "📺 v5_day3 · 10:39 · 19:15 / 1030 解剖", notePath: "Allen/回放《直播交易》+ 《交易解剖》/2026 第四季度/《交易解剖》1030 - 大家都有各自的觀點(整理).md" },
   },
