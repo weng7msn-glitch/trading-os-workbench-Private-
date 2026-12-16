@@ -832,6 +832,72 @@ class TradeEditModal extends Modal {
     notesInp.placeholder = "輸入檢討備註（儲存時自動加上 💉 前綴）";
     notesInp.value = this.trade.notes || "";
 
+    // 分區 5：L0 是非 1～7 強制核對 & 多時框摘要（雙向同步至 Markdown 內文）
+    const sec5 = scrollBody.createEl("details", { cls: "tos-ed-group" });
+    if (this.trade.isOpen) sec5.open = true;
+    const sec5Sum = sec5.createEl("summary", { cls: "tos-ed-group-head", attr: { style: "cursor:pointer;list-style:none;" } });
+    sec5Sum.createDiv({ cls: "tos-ed-group-title", text: "⚔️ L0 是非 1～7 & 多時框摘要（同步寫入內文）" });
+    const l0Badge = sec5Sum.createSpan({ cls: "tos-badge neutral", text: "載入中..." });
+
+    const l0Labels = [
+      { n: 1, text: "【是非 1】D1 開闊無卡位＋避紅標" },
+      { n: 2, text: "【是非 2】1H 慢回踩 EMA50＋未碰 PDH/L" },
+      { n: 3, text: "【是非 3】新三大招＋4H/1H 力竭共識" },
+      { n: 4, text: "【是非 4】≥1:1.2 保本空間＋≥1:3R" },
+      { n: 5, text: "【是非 5】5M 破結構 OB/OTE＋手數" },
+      { n: 6, text: "【是非 6】未觸 1016 熔斷＋-0.5R/BE" },
+      { n: 7, text: "【是非 7】心流清醒、零情緒衝動" },
+    ];
+    const l0Grid = sec5.createDiv({ cls: "tos-trade-vac-grid", attr: { style: "margin-top:8px;" } });
+    const l0Checks = l0Labels.map((item) => {
+      const lbl = l0Grid.createEl("label", { cls: "tos-check" });
+      const cb = lbl.createEl("input", { type: "checkbox" });
+      lbl.createSpan({ text: item.text });
+      return { n: item.n, cb };
+    });
+    const updateL0Badge = () => {
+      const cnt = l0Checks.filter((x) => x.cb.checked).length;
+      l0Badge.textContent = `L0 核對 ${cnt}/7`;
+      l0Badge.className = `tos-badge ${cnt === 7 ? "ok" : "neutral"}`;
+    };
+    for (const x of l0Checks) x.cb.addEventListener("change", updateL0Badge);
+
+    const mtfGrid = sec5.createDiv({ attr: { style: "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;" } });
+    const d1Inp = addField(mtfGrid, "D1 偏向", document.createElement("input"));
+    d1Inp.type = "text";
+    d1Inp.placeholder = "例：純強動能多頭，前方無卡位";
+    const h4Inp = addField(mtfGrid, "4H / 1H 結構與 EMA50", document.createElement("input"));
+    h4Inp.type = "text";
+    h4Inp.placeholder = "例：新第一招雙碰 50＋長下影";
+    const m5Inp = addField(mtfGrid, "5M / 1H 入場觸發點", document.createElement("input"));
+    m5Inp.type = "text";
+    m5Inp.placeholder = "例：5M BOS 回踩未測 OB";
+    const devilInp = addField(mtfGrid, "魔鬼代言人（最大盲點 1）", document.createElement("input"));
+    devilInp.type = "text";
+    devilInp.placeholder = "下單前自問最大風險點";
+
+    let bodyLoaded = false;
+    this.app.vault.read(this.trade.file).then((bodyText) => {
+      for (const x of l0Checks) {
+        const re = new RegExp(`^- \\[([xX ])\\] \\*\\*【是非 ${x.n}】`, "m");
+        const m = bodyText.match(re);
+        if (m) x.cb.checked = m[1].toLowerCase() === "x";
+      }
+      const pickLine = (label) => {
+        const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const m = bodyText.match(new RegExp(`^[-\\d.]*\\s*\\*\\*${esc}\\*\\*：(.*)$`, "m"));
+        return m ? m[1].trim() : "";
+      };
+      d1Inp.value = pickLine("D1 偏向");
+      h4Inp.value = pickLine("4H / 1H 結構與 EMA 50");
+      m5Inp.value = pickLine("5M / 1H 入場觸發點");
+      devilInp.value = pickLine("最大潛在盲點 1");
+      bodyLoaded = true;
+      updateL0Badge();
+    }).catch(() => {
+      l0Badge.textContent = "L0 核對 0/7";
+    });
+
     const btns = contentEl.createDiv({ cls: "tos-editor-foot tos-editor-foot-split" });
     const btnsLeft = btns.createDiv({ cls: "tos-row" });
     const openRawBtn = btnsLeft.createEl("button", { cls: "tos-ext-btn", text: "📄 打開原檔（貼圖用）" });
@@ -889,6 +955,31 @@ class TradeEditModal extends Modal {
             fm["持倉時間_Holding_Time"] = calcHoldingStr(fm["開倉時間_Open_Trade"], fm["平倉時間_Closing_Trade"]);
           }
         });
+
+        if (bodyLoaded) {
+          await this.app.vault.process(this.trade.file, (text) => {
+            let out = text;
+            for (const x of l0Checks) {
+              const mark = x.cb.checked ? "x" : " ";
+              out = out.replace(
+                new RegExp(`^(- \\[)[xX ](\\] \\*\\*【是非 ${x.n}】)`, "m"),
+                `$1${mark}$2`
+              );
+            }
+            const setLine = (prefix, label, val) => {
+              const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              const re = new RegExp(`^(${prefix}\\*\\*${esc}\\*\\*：).*$`, "m");
+              if (re.test(out)) {
+                out = out.replace(re, `$1${val ? " " + val.trim() : ""}`);
+              }
+            };
+            setLine("- ", "D1 偏向", d1Inp.value);
+            setLine("- ", "4H / 1H 結構與 EMA 50", h4Inp.value);
+            setLine("- ", "5M / 1H 入場觸發點", m5Inp.value);
+            setLine("1\\. ", "最大潛在盲點 1", devilInp.value);
+            return out;
+          });
+        }
 
         await new Promise((resolve) => {
           let settled = false;
