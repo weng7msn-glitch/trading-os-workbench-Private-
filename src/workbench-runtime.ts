@@ -4256,8 +4256,8 @@ class TradingOSView extends ItemView {
           if (t.overnightHalf) discRow.createSpan({ cls: "tos-kdisc is-ov", text: "過夜減半" });
         }
 
-        // 第 6 行：膠囊標籤（策略 · 時段 · 評級 · 手數）
-        const tagsRow = card.createDiv({ cls: "tos-kanban-tags" });
+        // 第 6 行：膠囊標籤（策略 · 時段 · 評級 · 手數，靠右對齊）
+        const tagsRow = card.createDiv({ cls: "tos-kanban-tags tos-kanban-attr-row" });
         if (t.setup && t.setup !== "-") tagsRow.createSpan({ cls: "tos-ktag", text: t.setup });
         if (t.session && t.session !== "未填" && t.session !== "-") {
           const shortSess = t.session.replace(/盤$/, "");

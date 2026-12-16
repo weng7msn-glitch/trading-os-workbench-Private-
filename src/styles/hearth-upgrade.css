@@ -4649,6 +4649,11 @@ button.tos-video-chip.is-active {
 
 .tos-kanban-disc-row {
   gap: 5px;
+  justify-content: flex-end;
+}
+
+.tos-kanban-attr-row {
+  justify-content: flex-end;
 }
 
 .tos-kdisc {
