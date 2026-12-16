@@ -4231,13 +4231,13 @@ class TradingOSView extends ItemView {
 
         if (this.kanbanCompact) continue;
 
-        // 第 3 行：左側 價位軌跡 (進 → 出) ｜ 右側 BE / -0.5R
-        const pxRow = card.createDiv({ cls: "tos-kanban-top" });
+        // 第 3 行：左側 價位軌跡 (進 → 出) ｜ 右側 BE / -0.5R / 2K撤 / 過夜減半
+        const pxRow = card.createDiv({ cls: "tos-kanban-top tos-kanban-px-row" });
         const priceInfo = t.isOpen
           ? `進 ${t.entryPrice || "-"} ｜ SL ${t.sl || "-"} ｜ TP ${t.tp || "-"}`
           : `進 ${t.entryPrice || "-"} → 出 ${t.exitPrice || "-"}`;
         pxRow.createSpan({ cls: "tos-kanban-px", text: priceInfo });
-        const pxRight = pxRow.createDiv({ cls: "tos-row" });
+        const pxRight = pxRow.createDiv({ cls: "tos-row tos-kanban-flags" });
         if (t.be) pxRight.createSpan({ cls: "tos-ktag is-ok", text: "BE" });
         if (t.halfRisk) pxRight.createSpan({ cls: "tos-ktag is-warn", text: "-0.5R" });
         if (t.cancel2k) pxRight.createSpan({ cls: "tos-ktag", text: "2K撤" });
