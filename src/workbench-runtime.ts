@@ -1489,18 +1489,21 @@ class TradingOSView extends ItemView {
     this._onVisChange = null;
     const savedCal = Array.isArray(plugin.settings?.calCacheData) ? plugin.settings.calCacheData : [];
     const savedCalAt = Number(plugin.settings?.calCacheAt || 0);
+    const savedMkt = Array.isArray(plugin.settings?.mktCacheData) ? plugin.settings.mktCacheData : [];
+    const savedMktAt = Number(plugin.settings?.mktCacheAt || 0);
     this.intelState = {
       loading: false,
       lastCalAt: savedCalAt,
-      lastMktAt: 0,
+      lastMktAt: savedMktAt,
       lastLiveAt: 0,
       calendar: savedCal,
-      markets: [],
+      markets: savedMkt,
       btcMarket: null,
       calError: "",
       calNotice: "",
       calSource: "",
       mktError: "",
+      mktNotice: "",
       showSecondaryHigh: false,
       showMedium: false,
       showPast: false,
@@ -2542,10 +2545,31 @@ class TradingOSView extends ItemView {
   }
 
   async fetchOneMarket(spec) {
-    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(spec.ticker)}?interval=1h&range=10d`;
-    const resp = await requestUrl({ url, method: "GET" });
-    const result = resp.json?.chart?.result?.[0];
-    if (!result) throw new Error(`${spec.symbol} 無回傳資料`);
+    const hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"];
+    let result = null;
+    let lastErr = null;
+    for (const host of hosts) {
+      try {
+        const url = `https://${host}/v8/finance/chart/${encodeURIComponent(spec.ticker)}?interval=1h&range=10d`;
+        const resp = await requestUrl({
+          url,
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          },
+        });
+        const r = resp.json?.chart?.result?.[0];
+        if (r) {
+          result = r;
+          break;
+        }
+        lastErr = new Error(`${spec.symbol} 無回傳資料`);
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    if (!result) throw (lastErr instanceof Error ? lastErr : new Error(String(lastErr || `${spec.symbol} 無回傳資料`)));
 
     const meta = result.meta || {};
     const timestamps = result.timestamp || [];
@@ -2712,6 +2736,9 @@ class TradingOSView extends ItemView {
     try {
       const tasks = [];
       let tvMap = null;
+      let tvErr = "";
+      let yahooOkList = null;
+      let yahooErr = "";
 
       if (needCal) {
         tasks.push(
@@ -2752,8 +2779,9 @@ class TradingOSView extends ItemView {
               tvMap = m;
               this.intelState.lastLiveAt = Date.now();
             })
-            .catch(() => {
+            .catch((e) => {
               tvMap = null;
+              tvErr = String(e?.message || e || "");
             })
         );
       }
@@ -2763,11 +2791,12 @@ class TradingOSView extends ItemView {
             .then((resList) => {
               const okList = resList.filter((r) => r.status === "fulfilled").map((r) => r.value);
               if (okList.length) {
-                this.intelState.markets = okList;
-                this.intelState.lastMktAt = Date.now();
-                this.intelState.mktError = "";
+                yahooOkList = okList;
               } else {
-                this.intelState.mktError = "報價來源暫時無回應";
+                const firstFail = resList.find((r) => r.status === "rejected");
+                yahooErr = firstFail && firstFail.status === "rejected"
+                  ? String(firstFail.reason?.message || firstFail.reason || "")
+                  : "無回傳資料";
               }
             })
         );
@@ -2782,6 +2811,55 @@ class TradingOSView extends ItemView {
         );
       }
       await Promise.all(tasks);
+
+      if (needMkt) {
+        if (yahooOkList && yahooOkList.length) {
+          this.intelState.markets = yahooOkList;
+          this.intelState.lastMktAt = Date.now();
+          this.intelState.mktError = "";
+          this.intelState.mktNotice = "";
+        } else if (tvMap && tvMap.size) {
+          // Yahoo 節點暫時受阻時，優先以 TradingView 即時掃描資料保底呈現，避免手機端全空白
+          this.intelState.markets = INTEL_SYMBOL_MAP.map((spec) => {
+            const live = spec.tvTicker ? tvMap.get(spec.tvTicker) : null;
+            return {
+              ...spec,
+              price: live ? live.price : 0,
+              chgPct: live ? live.chgPct : 0,
+              pdh: null,
+              pdl: null,
+              touchedPDH: false,
+              touchedPDL: false,
+              asianH: null,
+              asianL: null,
+              pwh: null,
+              pwl: null,
+              isLiveOanda: Boolean(live),
+            };
+          }).filter((x) => x.price > 0);
+          if (this.intelState.markets.length) {
+            this.intelState.lastMktAt = Date.now();
+            this.intelState.mktError = "";
+            this.intelState.mktNotice = "⏳ 結構位來源暫時無回應，目前顯示 TradingView 即時報價";
+          }
+        }
+        if (!yahooOkList?.length && !(tvMap && tvMap.size && this.intelState.markets.length)) {
+          const reason = [yahooErr ? `Yahoo: ${yahooErr}` : "", tvErr ? `TV: ${tvErr}` : ""].filter(Boolean).join("｜") || "報價來源暫時無回應";
+          if (this.intelState.markets.length) {
+            this.intelState.mktError = "";
+            this.intelState.mktNotice = `⏳ 報價更新暫緩，目前顯示上次快取（${reason}）`;
+          } else {
+            this.intelState.mktError = reason;
+          }
+        }
+        if (this.intelState.markets.length && this.plugin?.saveSettings) {
+          await this.plugin.saveSettings({
+            ...this.plugin.settings,
+            mktCacheAt: this.intelState.lastMktAt,
+            mktCacheData: this.intelState.markets,
+          });
+        }
+      }
 
       // 將 0 延遲即時報價合併入 markets（含選配 BTC）
       if (tvMap && tvMap.size) {
@@ -3180,6 +3258,9 @@ class TradingOSView extends ItemView {
     if (this.intelState.mktError) {
       mktCard.createDiv({ cls: "tos-alert-box warn", text: `⚠️ 報價載入失敗：${this.intelState.mktError}` });
     } else if (this.intelState.markets.length) {
+      if (this.intelState.mktNotice) {
+        mktCard.createDiv({ cls: "tos-alert-box", text: this.intelState.mktNotice });
+      }
       const mWrap = mktCard.createDiv({ cls: "tos-table-wrap" });
       const mtbl = mWrap.createEl("table", { cls: "tos-table tos-table-wide tos-intel-tbl" });
       const mhr = mtbl.createEl("thead").createEl("tr");
