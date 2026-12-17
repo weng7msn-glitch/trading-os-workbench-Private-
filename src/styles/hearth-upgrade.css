@@ -66,8 +66,14 @@
   color: var(--tos-accent-green);
 }
 
-.tos-card.is-collapsed> :not(.tos-collapsible-hdr) {
+.tos-card.is-collapsed> :not(.tos-collapsible-hdr):not(.tos-ops-strat-switch) {
   display: none !important;
+}
+
+.tos-card.tos-ops-check.is-collapsed>.tos-ops-strat-switch {
+  display: grid;
+  margin-top: 8px;
+  margin-bottom: 0;
 }
 
 .tos-card.is-collapsed>.tos-collapsible-hdr {
