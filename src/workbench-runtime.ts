@@ -3523,7 +3523,6 @@ class TradingOSView extends ItemView {
     const rRuleNote = outputBay.createDiv({ cls: "tos-sizer-rule-note" });
 
     const sizerActions = sizerCard.createDiv({ cls: "tos-row tos-sizer-actions" });
-    const copyLotBtn = sizerActions.createEl("button", { cls: "tos-ghost-btn", text: "📋 複製手數" });
     const newTradeFromSizerBtn = sizerActions.createEl("button", { cls: "tos-btn-lesson", text: "📝 帶入建交易卡" });
 
     const computeLot = () => {
@@ -3622,15 +3621,17 @@ class TradingOSView extends ItemView {
         : "-";
       const rightVal = slPips > 0
         ? (curStrat.id === "v7" && !curStrat.sizerGuide?.rightDesc
-            ? `浮盈 +${(slPips * 2).toFixed(0)} / +${(slPips * 3).toFixed(0)} 點 → 賺 +$${(riskUsd * 2).toFixed(0)} / +$${(riskUsd * 3).toFixed(0)}`
-            : `浮盈 +${(slPips * (Number(sg.rightR) || 3)).toFixed(1)} 點${rightNoteTxt ? ` → ${rightNoteTxt}` : ""}`)
+          ? `浮盈 +${(slPips * 2).toFixed(0)} / +${(slPips * 3).toFixed(0)} 點 → 賺 +$${(riskUsd * 2).toFixed(0)} / +$${(riskUsd * 3).toFixed(0)}`
+          : `浮盈 +${(slPips * (Number(sg.rightR) || 3)).toFixed(1)} 點${rightNoteTxt ? ` → ${rightNoteTxt}` : ""}`)
         : "-";
       addWidePill(sg.leftLabel, leftVal, "risk");
       addWidePill(sg.rightLabel, rightVal, "target");
       rRuleNote.textContent = sg.ruleNote;
     };
 
-    copyLotBtn.onclick = async () => {
+    lotCol.style.cursor = "pointer";
+    lotCol.title = "點擊複製建議手數";
+    lotCol.onclick = async () => {
       const val = lotBig.dataset.lots || "0.00";
       await navigator.clipboard.writeText(val);
       new Notice(`已複製手數：${val} 手`);

@@ -3897,7 +3897,7 @@ body.theme-light {
 
 .tos-sizer-actions {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
+  grid-template-columns: 1fr;
   gap: var(--tos-sp-2);
   margin-top: auto;
 }

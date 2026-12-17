@@ -4884,3 +4884,130 @@ button.tos-video-chip.is-active {
   background: rgba(167, 139, 250, 0.14);
   border-color: rgba(167, 139, 250, 0.34);
 }
+
+/* --------------------------------------------------------------------------
+   14. 手機版 / 狹窄螢幕顯示與觸控體驗全面優化
+   -------------------------------------------------------------------------- */
+@container tos-viewport (max-width: 600px) {
+  .tos-sizer-form,
+  .tos-sizer-rstrip-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .tos-ops-check .tos-card-hdr {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tos-gate-grid.tos-gate-grid-5 > .tos-kpi:last-child,
+  .tos-ns-grid-5 > .tos-kpi:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .tos-kanban-px-row,
+  .tos-kanban-disc-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .tos-sizer-form,
+  .tos-sizer-rstrip-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .tos-sizer-actions button {
+    min-height: 42px;
+    font-size: var(--tos-fs-body);
+  }
+
+  .tos-ops-check .tos-card-hdr {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tos-gate-grid.tos-gate-grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tos-gate-grid.tos-gate-grid-5 > .tos-kpi:last-child,
+  .tos-ns-grid-5 > .tos-kpi:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .tos-kanban-px-row,
+  .tos-kanban-disc-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tos-db-wrap,
+  .tos-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tos-ed-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .tos-ed-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tos-ed-nav-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  :is(.tos-trade-modal, .tos-editor) :is(input[type="text"], input[type="number"], textarea, select.tos-select) {
+    min-height: 38px;
+    font-size: 16px;
+  }
+
+  .tos-check {
+    min-height: 40px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .tos-tab {
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 520px) {
+  .tos-trade-grid-2,
+  .tos-trade-grid-3,
+  .tos-trade-grid-4,
+  .tos-ed-sizer-num-row,
+  .tos-ed-gates-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tos-ops-strat-pill {
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .tos-gate-grid.tos-gate-grid-5,
+  .tos-ns-grid-5 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (pointer: coarse) {
+  .tos-check,
+  .tos-tab,
+  .tos-ghost-btn,
+  .tos-btn-lesson,
+  .tos-sizer-actions button {
+    min-height: 40px;
+  }
+}
