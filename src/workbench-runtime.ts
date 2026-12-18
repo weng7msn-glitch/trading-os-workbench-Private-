@@ -4914,12 +4914,15 @@ class TradingOSView extends ItemView {
     }
     const replayBtn = topToolbar.createEl("button", {
       cls: "tos-filter-pill tos-replay-launch-btn",
-      text: "🎬 動態演練",
-      title: "開啟動能回流・新第一招 HTML5 Canvas 逐步動態回放教學",
+      text: "🧭 實戰拆解",
+      title: "開啟「動能回流完整案例逐步拆解 Stepper」（對應 A+ PB 模板）",
     });
     replayBtn.onclick = (ev) => {
       ev.stopPropagation();
-      new StrategyReplayModal(this.app).open();
+      new StrategyReplayModal(this.app, {
+        onCreatePb: () => this.createCard("pb"),
+        onOpenNote: (p: string) => this.openNote(p),
+      }).open();
     };
     topToolbar.createSpan({
       cls: "tos-diag-cov-pill",
