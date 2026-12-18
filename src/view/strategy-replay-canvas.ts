@@ -734,16 +734,23 @@ export class StrategyReplayModal extends Modal {
     modalEl.addClass("tos-replay-modal");
     contentEl.empty();
 
-    const customFile = this.app.vault.getAbstractFileByPath(CUSTOM_REPLAY_HTML_PATH);
-    if (!this.forceBuiltin && customFile instanceof TFile) {
-      await this.renderCustomHtmlView(customFile);
+    let hasCustom = false;
+    try {
+      const f = this.app.vault.getAbstractFileByPath(CUSTOM_REPLAY_HTML_PATH);
+      hasCustom = f instanceof TFile || await this.app.vault.adapter.exists(CUSTOM_REPLAY_HTML_PATH);
+    } catch {
+      hasCustom = false;
+    }
+
+    if (!this.forceBuiltin && hasCustom) {
+      await this.renderCustomHtmlView();
       return;
     }
 
-    this.renderBuiltinCanvasView(customFile instanceof TFile);
+    this.renderBuiltinCanvasView(hasCustom);
   }
 
-  private async renderCustomHtmlView(customFile: TFile) {
+  private async renderCustomHtmlView() {
     const { contentEl } = this;
     const wrap = contentEl.createDiv({ cls: "tos-replay-shell" });
     const bar = wrap.createDiv({ cls: "tos-replay-custom-bar" });
@@ -763,7 +770,10 @@ export class StrategyReplayModal extends Modal {
       void this.onOpen();
     };
 
-    const html = await this.app.vault.read(customFile);
+    const f = this.app.vault.getAbstractFileByPath(CUSTOM_REPLAY_HTML_PATH);
+    const html = f instanceof TFile
+      ? await this.app.vault.read(f)
+      : await this.app.vault.adapter.read(CUSTOM_REPLAY_HTML_PATH);
     const frame = wrap.createEl("iframe", { cls: "tos-replay-iframe" });
     frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
     frame.srcdoc = html;
