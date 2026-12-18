@@ -243,7 +243,7 @@ export const STEPPER_PLAYBOOKS: StepperPlaybook[] = [
     id: "sq_main",
     trackId: "squeeze",
     trackLabel: "⚡ 軌 B｜壓縮破位",
-    tabLabel: "⚡ 壓縮破位全流程 (①~③＋短打)",
+    tabLabel: "⚡ 壓縮破位",
     badge: "1:4 斐波鎖利",
     stages: [
       {
@@ -404,7 +404,7 @@ export const STEPPER_PLAYBOOKS: StepperPlaybook[] = [
     id: "liq_main",
     trackId: "liquidity",
     trackLabel: "💧 軌 C｜流動性",
-    tabLabel: "💧 流動性雙向系統全流程",
+    tabLabel: "💧 流動性雙向",
     badge: "外側掃蕩 ≥1:2R",
     stages: [
       {

@@ -28,12 +28,6 @@ interface StepperState {
 
 const STORAGE_KEY = "tos-stepper-alltracks-v1";
 
-const TRACKS: Array<{ id: StepperPlaybook["trackId"]; label: string }> = [
-  { id: "reversion", label: "🌊 軌 A｜動能回流" },
-  { id: "squeeze", label: "⚡ 軌 B｜壓縮破位" },
-  { id: "liquidity", label: "💧 軌 C｜流動性" },
-];
-
 function loadSavedState(): StepperState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -89,16 +83,6 @@ export class StrategyReplayModal extends Modal {
 
   onClose(): void {
     this.contentEl.empty();
-  }
-
-  private switchTrack(trackId: StepperPlaybook["trackId"]): void {
-    const first = STEPPER_PLAYBOOKS.find((p) => p.trackId === trackId);
-    if (!first) return;
-    this.state.playbookId = first.id;
-    this.state.activeStage = 0;
-    this.activeDiagramIdx = 0;
-    saveState(this.state);
-    this.render();
   }
 
   private switchPlaybook(id: string): void {
@@ -257,30 +241,18 @@ export class StrategyReplayModal extends Modal {
     const pb = this.getPlaybook();
     const stage = this.getStage();
     const total = pb.stages.length;
-    const trackPlaybooks = STEPPER_PLAYBOOKS.filter((p) => p.trackId === pb.trackId);
 
     const shell = contentEl.createDiv({ cls: "tos-stepper-shell" });
 
-    // Top bar: 3 Tracks + sub-setup pills (if > 1)
+    // Top bar: Direct 1-row Playbook pills (Reversion 1/2/3 + Squeeze + Liquidity)
     const topBar = shell.createDiv({ cls: "tos-stepper-top" });
-    const trackGroup = topBar.createDiv({ cls: "tos-stepper-pb-grp" });
-    for (const tr of TRACKS) {
-      const btn = trackGroup.createEl("button", {
-        cls: `tos-stepper-chip ${tr.id === pb.trackId ? "is-active" : ""}`,
-        text: tr.label,
+    const pbGroup = topBar.createDiv({ cls: "tos-stepper-pb-grp" });
+    for (const item of STEPPER_PLAYBOOKS) {
+      const btn = pbGroup.createEl("button", {
+        cls: `tos-stepper-chip ${item.id === pb.id ? "is-active" : ""}`,
+        text: item.tabLabel,
       });
-      btn.onclick = () => this.switchTrack(tr.id);
-    }
-
-    if (trackPlaybooks.length > 1) {
-      const subGroup = topBar.createDiv({ cls: "tos-stepper-act-grp" });
-      for (const item of trackPlaybooks) {
-        const btn = subGroup.createEl("button", {
-          cls: `tos-stepper-chip ${item.id === pb.id ? "is-active" : ""}`,
-          text: item.tabLabel,
-        });
-        btn.onclick = () => this.switchPlaybook(item.id);
-      }
+      btn.onclick = () => this.switchPlaybook(item.id);
     }
 
     // Step navigation bar (no "STEP" prefix)
@@ -319,7 +291,6 @@ export class StrategyReplayModal extends Modal {
     const badges = hdr.createDiv({ cls: "tos-stepper-badges" });
     badges.createSpan({ cls: "tos-stepper-tf", text: stage.tfTag });
     badges.createSpan({ cls: "tos-stepper-badge", text: pb.badge });
-    badges.createSpan({ cls: "tos-stepper-tf", text: pb.trackLabel });
     hdr.createDiv({ cls: "tos-stepper-headline", text: stage.headline });
     hdr.createDiv({ cls: "tos-stepper-summary", text: stage.summary });
 
