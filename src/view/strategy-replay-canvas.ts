@@ -78,6 +78,14 @@ export class StrategyReplayModal extends Modal {
 
   onOpen(): void {
     this.modalEl.addClass("tos-replay-modal", "tos-stepper-modal");
+    this.scope.register([], "ArrowLeft", () => {
+      this.switchStage(this.state.activeStage - 1);
+      return false;
+    });
+    this.scope.register([], "ArrowRight", () => {
+      this.switchStage(this.state.activeStage + 1);
+      return false;
+    });
     this.render();
   }
 
@@ -113,7 +121,20 @@ export class StrategyReplayModal extends Modal {
 
     const head = container.createDiv({ cls: "tos-stepper-vis-head" });
     const leftMeta = head.createDiv({ cls: "tos-stepper-vis-meta" });
-    if (spec?.imgCode) {
+    if (refs.length > 1) {
+      refs.forEach((r, i) => {
+        const code = resolveDiagramSpec({ diagramKey: r.id })?.imgCode || r.label;
+        const sw = leftMeta.createEl("button", {
+          cls: `tos-stepper-chip is-code ${i === safeIdx ? "is-active" : ""}`,
+          text: code,
+          title: r.label,
+        });
+        sw.onclick = () => {
+          this.activeDiagramIdx = i;
+          this.render();
+        };
+      });
+    } else if (spec?.imgCode) {
       leftMeta.createSpan({ cls: "tos-diag-code-pill", text: spec.imgCode });
     }
     leftMeta.createSpan({ cls: "tos-stepper-vis-title", text: spec?.title || currentRef.label });
@@ -148,20 +169,6 @@ export class StrategyReplayModal extends Modal {
           };
         });
       }
-    }
-
-    if (refs.length > 1) {
-      const tabs = container.createDiv({ cls: "tos-stepper-vis-tabs" });
-      refs.forEach((r, i) => {
-        const sw = tabs.createEl("button", {
-          cls: `tos-stepper-chip ${i === safeIdx ? "is-active" : ""}`,
-          text: r.label,
-        });
-        sw.onclick = () => {
-          this.activeDiagramIdx = i;
-          this.render();
-        };
-      });
     }
 
     const body = container.createDiv({ cls: "tos-stepper-vis-body" });
@@ -214,10 +221,6 @@ export class StrategyReplayModal extends Modal {
         ).open();
       };
     }
-
-    if (displayCaption) {
-      container.createDiv({ cls: "tos-stepper-vis-cap", text: displayCaption });
-    }
   }
 
   private renderCheckGroup(
@@ -240,11 +243,10 @@ export class StrategyReplayModal extends Modal {
 
     const pb = this.getPlaybook();
     const stage = this.getStage();
-    const total = pb.stages.length;
 
     const shell = contentEl.createDiv({ cls: "tos-stepper-shell" });
 
-    // Top bar: Direct 1-row Playbook pills (Reversion 1/2/3 + Squeeze + Liquidity)
+    // 第 1 行：招式
     const topBar = shell.createDiv({ cls: "tos-stepper-top" });
     const pbGroup = topBar.createDiv({ cls: "tos-stepper-pb-grp" });
     for (const item of STEPPER_PLAYBOOKS) {
@@ -255,7 +257,7 @@ export class StrategyReplayModal extends Modal {
       btn.onclick = () => this.switchPlaybook(item.id);
     }
 
-    // Step navigation bar (no "STEP" prefix)
+    // 第 2 行：步驟（鍵盤 ← → 可切換）
     const navBar = shell.createDiv({ cls: "tos-stepper-nav" });
     const stepPills = navBar.createDiv({ cls: "tos-stepper-pills" });
     pb.stages.forEach((st, idx) => {
@@ -266,33 +268,9 @@ export class StrategyReplayModal extends Modal {
       pill.onclick = () => this.switchStage(idx);
     });
 
-    const pager = navBar.createDiv({ cls: "tos-stepper-pager" });
-    const prevBtn = pager.createEl("button", {
-      cls: "tos-stepper-btn",
-      text: "← 上步",
-    });
-    prevBtn.disabled = this.state.activeStage <= 0;
-    prevBtn.onclick = () => this.switchStage(this.state.activeStage - 1);
-
-    pager.createSpan({
-      cls: "tos-stepper-counter",
-      text: `${this.state.activeStage + 1} / ${total}`,
-    });
-
-    const nextBtn = pager.createEl("button", {
-      cls: "tos-stepper-btn is-primary",
-      text: "下步 →",
-    });
-    nextBtn.disabled = this.state.activeStage >= total - 1;
-    nextBtn.onclick = () => this.switchStage(this.state.activeStage + 1);
-
-    // Header summary
-    const hdr = shell.createDiv({ cls: "tos-stepper-hdr" });
-    const badges = hdr.createDiv({ cls: "tos-stepper-badges" });
-    badges.createSpan({ cls: "tos-stepper-tf", text: stage.tfTag });
-    badges.createSpan({ cls: "tos-stepper-badge", text: pb.badge });
-    hdr.createDiv({ cls: "tos-stepper-headline", text: stage.headline });
-    hdr.createDiv({ cls: "tos-stepper-summary", text: stage.summary });
+    // 第 3 行：本步重點（摘要收進滑過提示）
+    const headline = shell.createDiv({ cls: "tos-stepper-headline", text: stage.headline });
+    headline.title = stage.summary;
 
     // Main 2-column content: Checklist (left) + Verified SVG Diagram (right)
     const main = shell.createDiv({ cls: "tos-stepper-main" });
