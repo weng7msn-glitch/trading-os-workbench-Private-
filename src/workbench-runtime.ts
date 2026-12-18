@@ -1325,14 +1325,14 @@ const DEFAULT_STRATEGIES = [
   {
     id: "reversion",
     title: "🌊 動能回流（新三大招）",
-    sub: "由上而下：1D 純強動能定勢 → 4H 定三招 → 1H 慢踩 EMA50 → 5M 進場",
+    sub: "由上而下：1D 強動能 → 1H 慢回調 EMA50 → 4H 定招 → 5M 進場",
     pill: "中長線｜v5.0 29課",
     pillCls: "main",
     keys: ["動能回流"],
     defaultSetup: "動能回流 1",
-    rule: "⛔ 原課鐵律：四分屏僅留唯一紅 EMA50（全系統刪 EMA20 與 5M 20/200）；原第三招（4H碰50但1H破50，勝率38%）已永久淘汰。",
+    rule: "⛔ 原課鐵律：四分屏只留唯一紅 EMA50（刪 EMA20 與 5M 20/200）；勝率僅 38% 的原第三招已永久淘汰。",
     ladders: [
-      { lbl: "標準四分屏", diagramKey: "rev_tf_4", steps: [["1D", "純強動能 K 定向"], ["4H", "判斷新三大招"], ["1H", "動能回調 EMA50"], ["5M", "破結構踩 OB/OTE"]] },
+      { lbl: "標準四分屏", diagramKey: "rev_tf_4", steps: [["1D", "純強動能 K 定向"], ["4H", "判斷新三大招"], ["1H", "動能回調 EMA50"], ["5M", "破結構回調 OB/OTE"]] },
     ],
     specs: [
       { k: "均線系統", v: "{red:唯一紅 EMA50}（紐約時區 **America/New_York**，OANDA 源）" },
@@ -1367,12 +1367,12 @@ const DEFAULT_STRATEGIES = [
   {
     id: "squeeze",
     title: "⚡ 動能壓縮破位（5 時框）",
-    sub: "由下而上：入場框找窄箱 → 第 1/2 框驗趨勢 → 第 3/4 框定出場",
+    sub: "由下而上：5M/15M 找窄箱 → 第 1/2 框順排 → 第 3/4 框定目標",
     pill: "短線｜獨立工作區",
     pillCls: "sub",
     keys: ["動能壓縮"],
     defaultSetup: "動能壓縮破位",
-    rule: "⚠️ 原課紅線：必與動能回流獨立工作區與獨立帳戶隔離；98% 人禁用 1M；嚴守日連虧 3 / 週 5 / 月 10 強制停盤（平保不算）。",
+    rule: "⚠️ 原課紅線：必與動能回流獨立帳戶隔離；98% 人禁用 1M；日連虧 3 / 週 5 / 月 10 強制停盤（平保不算）。",
     ladders: [
       { lbl: "5M 起步", diagramKey: "sq_tf_5m", steps: [["入場", "5M"], ["第 1/2 框", "15M · 1H"], ["第 3/4 框", "4H · 1D"]] },
       { lbl: "15M 起步", diagramKey: "sq_tf_15m", steps: [["入場", "15M"], ["第 1/2 框", "1H · 4H"], ["第 3/4 框", "1D · 1W"]] },
@@ -1410,12 +1410,12 @@ const DEFAULT_STRATEGIES = [
   {
     id: "v7",
     title: "💧 v7.0 流動性系統",
-    sub: "純淨價格行為：D1/4H 外部區間 → 1H/30M Order Flow → 外側六形態或 1H 經典 K",
+    sub: "純價格行為：D1/4H 定區間 → 1H/30M 訂單流 → 外側右側進場",
     pill: "純價格行為｜百單試煉",
     pillCls: "alt",
     keys: ["流動性"],
     defaultSetup: "流動性（六大形態）",
-    rule: "📌 原課鐵律：屬 6.0 後獨立另招（前 90 天主攻動能回流切勿混用）；純淨圖表無 EMA50（僅穩盈個人帳加倉用 10/20 EMA）；禁中軸內耗與單看 PDH/PDL 或週線定偏向。",
+    rule: "📌 原課鐵律：屬 6.0 後獨立另招（前 90 天主攻動能回流勿混用）；無 EMA50（穩盈個人帳加倉用 10/20 EMA）；禁中軸與單看 PDH/PDL。",
     ladders: [
       { lbl: "標準雙時框", diagramKey: "v7_tf_std", steps: [["外部區間", "D1 兩點＋PMH/L·PDH/L"], ["訂單流", "1H Order Flow"], ["右側進場", "15M/5M（簡化 1H 經典 K）"]] },
       { lbl: "日內等價", diagramKey: "v7_tf_intra", steps: [["外部區間", "4H"], ["訂單流", "30M Order Flow"], ["右側進場", "5M（加倉首選 15M）"]] },
