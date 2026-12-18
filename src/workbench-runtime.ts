@@ -4915,7 +4915,7 @@ class TradingOSView extends ItemView {
     const replayBtn = topToolbar.createEl("button", {
       cls: "tos-filter-pill tos-replay-launch-btn",
       text: "🧭 實戰拆解",
-      title: "開啟動能回流・新1/2/3招逐步拆解導覽",
+      title: "開啟三軌策略全圖解逐步拆解導覽（動能回流／壓縮破位／流動性）",
     });
     replayBtn.onclick = (ev) => {
       ev.stopPropagation();

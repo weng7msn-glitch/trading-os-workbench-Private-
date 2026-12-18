@@ -9,6 +9,7 @@ import {
   resolveDiagramVideoJumps,
   sanitizeCaptionForCustomImage,
 } from "../src/view/strategy-diagram-data";
+import { STEPPER_PLAYBOOKS } from "../src/view/strategy-stepper-data";
 
 describe("view/strategy-diagrams — 圖說結構、時間戳與自動覆蓋守護", () => {
   it("所有內建圖說皆具備 imgCode、大字簡標 SVG、圖說與真實出處時間戳", () => {
@@ -87,5 +88,23 @@ describe("view/strategy-diagrams — 圖說結構、時間戳與自動覆蓋守�
       "綠虛線：D1 實體收在上方 1/3；灰框 A：外部邊界累積；4H 結構：維持順勢側"
     );
     expect(cleaned).toBe("D1 實體收在上方 1/3；外部邊界累積；4H 結構：維持順勢側");
+  });
+
+  it("三軌 Stepper 100% 覆蓋所有策略圖解且每一步皆能解析出有效 SVG", () => {
+    const referenced = new Set<string>();
+    for (const pb of STEPPER_PLAYBOOKS) {
+      for (const st of pb.stages) {
+        expect(st.diagrams.length, `${pb.id}/${st.id} 不可沒有圖解`).toBeGreaterThan(0);
+        for (const ref of st.diagrams) {
+          referenced.add(ref.id);
+          const spec = resolveDiagramSpec({ diagramKey: ref.id });
+          expect(spec, `${pb.id}/${st.id} 找不到圖解 ${ref.id}`).not.toBeNull();
+          expect(spec!.svg, `${ref.id} 缺少 SVG 內容`).toContain("<svg");
+        }
+      }
+    }
+    for (const key of Object.keys(STRATEGY_DIAGRAMS)) {
+      expect(referenced.has(key), `STRATEGY_DIAGRAMS 中的 ${key} 尚未掛載進 Stepper`).toBe(true);
+    }
   });
 });
