@@ -4295,8 +4295,8 @@ button.tos-diag-action-btn.is-primary:hover,
 .tos-diag-zoom-stage {
   position: relative;
   border-radius: var(--tos-radius-block);
-  background: color-mix(in srgb, var(--background-secondary) 75%, transparent);
-  border: 1px solid var(--background-modifier-border);
+  background: #0e131b;
+  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 90%, transparent);
   padding: 10px;
   cursor: default;
   flex: 1 1 0%;
