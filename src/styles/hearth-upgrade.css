@@ -5145,6 +5145,23 @@ body.theme-light .tos-replay-sub {
   width: 100%;
 }
 
+.tos-replay-bar-caption {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #e0f2fe;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+body.theme-light .tos-replay-bar-caption {
+  color: #0369a1;
+  background: rgba(2, 132, 199, 0.06);
+  border-color: rgba(2, 132, 199, 0.25);
+}
+
 .tos-replay-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
