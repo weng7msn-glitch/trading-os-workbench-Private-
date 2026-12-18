@@ -4915,12 +4915,11 @@ class TradingOSView extends ItemView {
     const replayBtn = topToolbar.createEl("button", {
       cls: "tos-filter-pill tos-replay-launch-btn",
       text: "🧭 實戰拆解",
-      title: "開啟「動能回流完整案例逐步拆解 Stepper」（對應 A+ PB 模板）",
+      title: "開啟動能回流・新1/2/3招逐步拆解導覽",
     });
     replayBtn.onclick = (ev) => {
       ev.stopPropagation();
       new StrategyReplayModal(this.app, {
-        onCreatePb: () => this.createCard("pb"),
         onOpenNote: (p: string) => this.openNote(p),
       }).open();
     };

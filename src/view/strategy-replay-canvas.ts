@@ -1,4 +1,4 @@
-import { Modal, Notice, TFile } from "obsidian";
+import { Modal } from "obsidian";
 import {
   resolveAutoImagePath,
   resolveAutoSvgContent,
@@ -9,7 +9,6 @@ import {
 } from "./strategy-diagrams";
 
 export interface StepperModalOptions {
-  onCreatePb?: () => void;
   onOpenNote?: (notePath: string) => void;
 }
 
@@ -43,7 +42,6 @@ interface StepperState {
 }
 
 const STORAGE_KEY = "tos-stepper-reversion-v1";
-const PB_TEMPLATE_PATH = "02_實戰練功與交易帳本/模板/模板_A+Playbook截圖卡.md";
 
 const STEPPER_PLAYBOOKS: StepperPlaybook[] = [
   {
@@ -558,21 +556,6 @@ export class StrategyReplayModal extends Modal {
     this.render();
   }
 
-  private openPbTemplate(): void {
-    if (this.options.onOpenNote) {
-      this.close();
-      this.options.onOpenNote(PB_TEMPLATE_PATH);
-      return;
-    }
-    const f = this.app.vault.getAbstractFileByPath(PB_TEMPLATE_PATH);
-    if (f instanceof TFile) {
-      this.close();
-      this.app.workspace.getLeaf(false).openFile(f);
-    } else {
-      new Notice(`找不到模板檔案：${PB_TEMPLATE_PATH}`);
-    }
-  }
-
   private renderDiagramBox(container: HTMLElement, stage: StepperStage): void {
     const refs = stage.diagrams;
     const safeIdx = Math.max(0, Math.min(refs.length - 1, this.activeDiagramIdx));
@@ -674,7 +657,7 @@ export class StrategyReplayModal extends Modal {
 
     const shell = contentEl.createDiv({ cls: "tos-stepper-shell" });
 
-    // Top bar: New Setups 1/2/3 + PB actions
+    // Top bar: New Setups 1/2/3
     const topBar = shell.createDiv({ cls: "tos-stepper-top" });
     const pbGroup = topBar.createDiv({ cls: "tos-stepper-pb-grp" });
     for (const item of STEPPER_PLAYBOOKS) {
@@ -684,25 +667,6 @@ export class StrategyReplayModal extends Modal {
       });
       btn.onclick = () => this.switchPlaybook(item.id);
     }
-
-    const actionGroup = topBar.createDiv({ cls: "tos-stepper-act-grp" });
-    if (this.options.onCreatePb) {
-      const createBtn = actionGroup.createEl("button", {
-        cls: "tos-stepper-btn is-primary",
-        text: "🎯 建立 PB 案例卡",
-        title: "使用最新 A+ 案例逐步拆解模板建立 Playbook 筆記",
-      });
-      createBtn.onclick = () => {
-        this.close();
-        this.options.onCreatePb?.();
-      };
-    }
-    const tplBtn = actionGroup.createEl("button", {
-      cls: "tos-stepper-btn",
-      text: "📄 PB 模板",
-      title: PB_TEMPLATE_PATH,
-    });
-    tplBtn.onclick = () => this.openPbTemplate();
 
     // Step navigation bar (no "STEP" prefix)
     const navBar = shell.createDiv({ cls: "tos-stepper-nav" });
