@@ -1346,10 +1346,10 @@ const DEFAULT_STRATEGIES = [
       { key: "rev_5m", tag: "否決", cls: "veto", title: "5M 破結構回調 OB/OTE 且 ≥ 1:3R？", txt: "回調未測 OB（可切 3M）／OTE（61.8%~79%），歐美 SL 底線 ≥ **5 點**，創高無結構採反向 **1.272**（0504）；{red:嚴禁縮窄止損湊數}" },
     ],
     subSetups: [
-      { name: "新第一招", diagramKey: "rev_sub_1", desc: "1H 與 **4H 同時回調 EMA50**（雙時框均線共振，最高勝率）", keys: ["動能回流 1"] },
-      { name: "新第二招", diagramKey: "rev_sub_2", desc: "1H 回調 EMA50，4H 維持在 **EMA50 順勢側**（僅節奏放慢）", keys: ["動能回流 2"] },
-      { name: "新第三招", diagramKey: "rev_sub_3", desc: "1H 回調 EMA50，4H 在 **EMA50 反側**（偏逆勢，保守止盈設 **4H EMA50** 或日線結構）", keys: ["動能回流 3", "動能回流 4"] },
-      { name: "原第三招", diagramKey: "rev_sub_ban", desc: "4H 碰 EMA50 但 1H 跌破 EMA50（回測勝率僅 38%，10 筆虧 6.5 筆）", keys: [], ban: true, staticKpi: "永久淘汰" },
+      { name: "新第一招", diagramKey: "rev_sub_1", desc: "看圖：**1H 回調 EMA50 ＋ 4H 也剛好碰 EMA50** → 雙時框共振，{green:勝率最高}，順勢看遠方目標（≥ 1:3R）", keys: ["動能回流 1"] },
+      { name: "新第二招", diagramKey: "rev_sub_2", desc: "看圖：**1H 回調 EMA50 ＋ 4H 還沒碰線**（做多在線上／做空在線下）→ 4H 強勢順跑，順大勢拿目標（≥ 1:3R）", keys: ["動能回流 2"] },
+      { name: "新第三招", diagramKey: "rev_sub_3", desc: "看圖：**1H 回調 EMA50 ＋ 4H 在反側**（做多在線下／做空在線上）→ 搶 4H 反抽，{amber:目標鎖定 4H EMA50 或日線結構}", keys: ["動能回流 3", "動能回流 4"] },
+      { name: "原第三招", diagramKey: "rev_sub_ban", desc: "看圖：**4H 雖碰 EMA50，但 1H 已收破反側** → 勝率僅 38%（10 單虧 6.5 單），{red:看到直接跳過}", keys: [], ban: true, staticKpi: "永久淘汰" },
     ],
     timeline: [
       { cls: "", diagramKey: "rev_tl_entry", head: "進場執行（OB / OTE）", desc: "**4H / 1H** 長影線或吞噬 → **5M 破結構（BOS）** 直接回調未測 **OB（可切 3M）** 或 **OTE 61.8%~79%**（無亞盤假突破仍常規做，有則勝率大幅加分）" },
