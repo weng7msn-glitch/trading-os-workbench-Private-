@@ -444,7 +444,7 @@ export interface DiagramSeriesItem {
   spec: DiagramSpec;
 }
 
-function buildTrackDiagramSeries(activeSpec: DiagramSpec, fallbackKey = ""): DiagramSeriesItem[] {
+export function buildTrackDiagramSeries(activeSpec: DiagramSpec, fallbackKey = ""): DiagramSeriesItem[] {
   const code = String(activeSpec.imgCode || "").trim();
   const prefixMatch = code.match(/^([A-Z]+-)\d+$/);
   if (!prefixMatch) {

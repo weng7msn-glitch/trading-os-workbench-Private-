@@ -1,10 +1,14 @@
 import { Modal } from "obsidian";
 import {
+  DiagramZoomModal,
+  VideoJumpModal,
+  buildTrackDiagramSeries,
   resolveAutoImagePath,
   resolveAutoSvgContent,
   resolveDiagramNotes,
   resolveDiagramSpec,
   resolveDiagramVideoJumps,
+  sanitizeCaptionForCustomImage,
   type DiagramSpec,
 } from "./strategy-diagrams";
 import {
@@ -131,9 +135,41 @@ export class StrategyReplayModal extends Modal {
     leftMeta.createSpan({ cls: "tos-stepper-vis-title", text: spec?.title || currentRef.label });
 
     const rightActs = head.createDiv({ cls: "tos-stepper-vis-acts" });
+    if (spec) {
+      const jumps = resolveDiagramVideoJumps(spec.source);
+      if (jumps.length > 0) {
+        const first = jumps[0];
+        const playBtn = rightActs.createEl("button", {
+          cls: "tos-diag-action-btn is-primary",
+          text: jumps.length > 1 ? `▶ ${first.timeLabel} (+${jumps.length - 1})` : `▶ ${first.timeLabel}`,
+          title: `直跳原課影片定位：\n${jumps.map((j) => `• ${j.courseLabel} ${j.timeLabel}：${j.topic}`).join("\n")}`,
+        });
+        playBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          new VideoJumpModal(this.app, spec.title, jumps, 0, this.options.onOpenNote).open();
+        };
+      }
+      const notes = resolveDiagramNotes(spec.source);
+      if (notes.length > 0 && this.options.onOpenNote) {
+        notes.forEach((n) => {
+          const noteBtn = rightActs.createEl("button", {
+            cls: "tos-diag-action-btn",
+            text: notes.length > 1 ? `📄 ${n.courseLabel} ↗` : "📄 筆記 ↗",
+            title: n.notePath,
+          });
+          noteBtn.onclick = (ev) => {
+            ev.stopPropagation();
+            this.close();
+            this.options.onOpenNote?.(n.notePath);
+          };
+        });
+      }
+    }
+
     if (refs.length > 1) {
+      const tabs = container.createDiv({ cls: "tos-stepper-vis-tabs" });
       refs.forEach((r, i) => {
-        const sw = rightActs.createEl("button", {
+        const sw = tabs.createEl("button", {
           cls: `tos-stepper-chip ${i === safeIdx ? "is-active" : ""}`,
           text: r.label,
         });
@@ -142,30 +178,6 @@ export class StrategyReplayModal extends Modal {
           this.render();
         };
       });
-    }
-
-    if (spec) {
-      const notes = resolveDiagramNotes(spec.source);
-      if (notes.length > 0 && this.options.onOpenNote) {
-        const n = notes[0];
-        const noteBtn = rightActs.createEl("button", {
-          cls: "tos-stepper-chip",
-          text: "📄 筆記",
-          title: n.notePath,
-        });
-        noteBtn.onclick = () => {
-          this.close();
-          this.options.onOpenNote?.(n.notePath);
-        };
-      }
-      const jumps = resolveDiagramVideoJumps(spec.source);
-      if (jumps.length > 0) {
-        rightActs.createSpan({
-          cls: "tos-stepper-chip",
-          text: `▶ ${jumps[0].timeLabel}`,
-          title: `${jumps[0].courseLabel} ${jumps[0].timeLabel}：${jumps[0].topic}`,
-        });
-      }
     }
 
     const body = container.createDiv({ cls: "tos-stepper-vis-body" });
@@ -177,19 +189,50 @@ export class StrategyReplayModal extends Modal {
     const resolvedImgSrc = resolveAutoImagePath(this.app, item, spec);
     const resolvedSvg = !resolvedImgSrc ? resolveAutoSvgContent(this.app, item, spec) : "";
     const activeSpec: DiagramSpec = resolvedSvg ? { ...spec, svg: resolvedSvg } : spec;
+    const displayCaption = activeSpec.caption
+      ? resolvedImgSrc
+        ? sanitizeCaptionForCustomImage(activeSpec.caption)
+        : activeSpec.caption
+      : "";
 
     if (resolvedImgSrc) {
       const img = body.createEl("img", { cls: "tos-stepper-img" });
       img.src = resolvedImgSrc;
       img.alt = activeSpec.title;
+      body.title = "點擊放大檢視圖解";
     } else if (activeSpec.svg) {
       body.innerHTML = activeSpec.svg;
+      body.title = "點擊放大檢視結構圖解";
     } else {
       body.createDiv({ cls: "tos-diag-placeholder", text: `缺少 SVG 圖解 (${activeSpec.imgCode || currentRef.id})` });
     }
 
-    if (activeSpec.caption) {
-      container.createDiv({ cls: "tos-stepper-vis-cap", text: activeSpec.caption });
+    if (resolvedImgSrc || activeSpec.svg) {
+      body.onclick = (ev) => {
+        ev.stopPropagation();
+        const series = buildTrackDiagramSeries(activeSpec, currentRef.id);
+        const initIdx = Math.max(
+          0,
+          series.findIndex((s) => s.spec.imgCode === activeSpec.imgCode || s.diagramKey === currentRef.id)
+        );
+        new DiagramZoomModal(
+          this.app,
+          activeSpec.title,
+          activeSpec,
+          resolvedImgSrc,
+          (path: string) => {
+            this.close();
+            this.options.onOpenNote?.(path);
+          },
+          displayCaption,
+          series,
+          initIdx
+        ).open();
+      };
+    }
+
+    if (displayCaption) {
+      container.createDiv({ cls: "tos-stepper-vis-cap", text: displayCaption });
     }
   }
 
