@@ -1,4 +1,6 @@
-import { Modal } from "obsidian";
+import { Modal, Notice, TFile } from "obsidian";
+
+const CUSTOM_REPLAY_HTML_PATH = "System/strategy-replay.html";
 
 export type ReplaySpeed = 0.5 | 1 | 2;
 
@@ -709,6 +711,7 @@ export class StrategyReplayModal extends Modal {
   private speedBtns: Array<{ val: ReplaySpeed; el: HTMLButtonElement }> = [];
   private stageBtns: Array<{ idx: number; el: HTMLButtonElement }> = [];
   private resizeObs: ResizeObserver | null = null;
+  private forceBuiltin = false;
 
   constructor(app: any, initialPlaybookId?: string, initialStage?: number) {
     super(app);
@@ -726,11 +729,48 @@ export class StrategyReplayModal extends Modal {
     };
   }
 
-  onOpen() {
+  async onOpen() {
     const { contentEl, modalEl } = this;
     modalEl.addClass("tos-replay-modal");
     contentEl.empty();
 
+    const customFile = this.app.vault.getAbstractFileByPath(CUSTOM_REPLAY_HTML_PATH);
+    if (!this.forceBuiltin && customFile instanceof TFile) {
+      await this.renderCustomHtmlView(customFile);
+      return;
+    }
+
+    this.renderBuiltinCanvasView(customFile instanceof TFile);
+  }
+
+  private async renderCustomHtmlView(customFile: TFile) {
+    const { contentEl } = this;
+    const wrap = contentEl.createDiv({ cls: "tos-replay-shell" });
+    const bar = wrap.createDiv({ cls: "tos-replay-custom-bar" });
+    bar.createSpan({
+      cls: "tos-replay-custom-badge",
+      text: `📄 已載入自訂單檔：${CUSTOM_REPLAY_HTML_PATH}`,
+    });
+    const acts = bar.createDiv({ cls: "tos-replay-btn-grp" });
+    const reloadBtn = acts.createEl("button", { cls: "tos-replay-chip is-active", text: "🔄 重新讀取" });
+    reloadBtn.onclick = async () => {
+      await this.onOpen();
+      new Notice("已重新載入自訂動態演練 HTML");
+    };
+    const builtinBtn = acts.createEl("button", { cls: "tos-replay-chip", text: "切換內建版" });
+    builtinBtn.onclick = () => {
+      this.forceBuiltin = true;
+      void this.onOpen();
+    };
+
+    const html = await this.app.vault.read(customFile);
+    const frame = wrap.createEl("iframe", { cls: "tos-replay-iframe" });
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+    frame.srcdoc = html;
+  }
+
+  private renderBuiltinCanvasView(hasCustomFile: boolean) {
+    const { contentEl } = this;
     const wrap = contentEl.createDiv({ cls: "tos-replay-shell" });
 
     // 1. 頂部緊湊列（招式切換 ＋ 階段／時框膠囊）
@@ -744,6 +784,27 @@ export class StrategyReplayModal extends Modal {
     const rightMeta = topBar.createDiv({ cls: "tos-replay-meta-left" });
     this.badgeEl = rightMeta.createSpan({ cls: "tos-replay-stage-pill" });
     this.tfTagEl = rightMeta.createSpan({ cls: "tos-replay-tf-pill" });
+    if (hasCustomFile) {
+      const swBtn = rightMeta.createEl("button", { cls: "tos-replay-chip is-active", text: "切回自訂版" });
+      swBtn.onclick = () => {
+        this.forceBuiltin = false;
+        void this.onOpen();
+      };
+    } else {
+      const hintBtn = rightMeta.createEl("button", {
+        cls: "tos-replay-chip",
+        text: "📄 自訂HTML",
+        title: `將 Gemini 產出的單檔 .html 儲存為 ${CUSTOM_REPLAY_HTML_PATH} 即可免編譯自動載入`,
+      });
+      hintBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(CUSTOM_REPLAY_HTML_PATH);
+        } catch {
+          /* ignore */
+        }
+        new Notice(`將單檔 .html 存為「${CUSTOM_REPLAY_HTML_PATH}」後重開即可載入（路徑已複製）`, 6000);
+      };
+    }
 
     // 2. 標題＋副標
     const hdr = wrap.createDiv({ cls: "tos-replay-hdr" });

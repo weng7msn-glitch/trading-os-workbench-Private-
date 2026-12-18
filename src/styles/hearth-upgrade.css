@@ -5274,3 +5274,25 @@ body.theme-light .tos-replay-stat-v {
   border-color: #38bdf8;
   color: #e0f2fe;
 }
+
+.tos-replay-custom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tos-replay-custom-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.tos-replay-iframe {
+  width: 100%;
+  height: min(76vh, 620px);
+  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 90%, transparent);
+  border-radius: 10px;
+  background: #0e131b;
+}
