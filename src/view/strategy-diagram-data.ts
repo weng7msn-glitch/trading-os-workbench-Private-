@@ -637,7 +637,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<line x1="289" y1="322" x2="372" y2="270" stroke="#ffffff" stroke-width="2.5"/><circle cx="289" cy="322" r="6" fill="#ffffff"/>` +
       `<text x="380" y="277" fill="#ffffff" font-size="21" font-weight="700">強吞噬確認</text>` +
       badgeOk(516, 270, 15) +
-      `<text x="900" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">1H EMA50（踩 OB 質量更高）</text>` +
+      `<text x="900" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">1H EMA50（疊加 OB 質量更高）</text>` +
       `<text x="1146" y="446" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">1H EMA50</text>` +
       `<text x="1126" y="396" fill="#ffffff" font-size="20" font-weight="700" text-anchor="end">未測 OB（加分）</text>` +
       `<line x1="982" y1="435" x2="1032" y2="518" stroke="#ffffff" stroke-width="2.5"/><circle cx="982" cy="435" r="6" fill="#ffffff"/>` +
