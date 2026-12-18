@@ -295,11 +295,11 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
     stages: [
       {
         id: "result",
-        pill: "成果 RESULT",
+        pill: "成果",
         badge: "成果",
         tfTag: "XAUUSD · 5M · 1:3R",
-        headline: "新第一招 1:3R 成果：雙時框共振，勝率最高",
-        subtitle: "1H＋4H 同時回調紅 EMA50 → 5M OB 進場 → -0.5R → BE → 1:3R",
+        headline: "新第一招 1:3R：雙時框共振，勝率最高",
+        subtitle: "1H＋4H 同碰紅 EMA50 → 5M OB 進場 → -0.5R → BE → 1:3R",
         mode: "chart",
         minP: 2636,
         maxP: 2661,
@@ -319,9 +319,9 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "overview",
-        pill: "總覽 OVERVIEW",
+        pill: "總覽",
         badge: "順序",
-        tfTag: "TOP-DOWN 4 步",
+        tfTag: "1D→1H→4H→5M",
         headline: "新第一招看盤順序：1D → 1H → 4H → 5M",
         subtitle: "先確認 1H 慢回調 EMA50，再看 4H 同步碰線＝新第一招",
         mode: "overview",
@@ -338,7 +338,7 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "1d",
-        pill: "STEP 1 · 1D",
+        pill: "1D 定勢",
         badge: "1 / 4",
         tfTag: "1D 日線",
         headline: "1D：純強動能 K ＋ 前方空間開闊",
@@ -353,7 +353,7 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "1h",
-        pill: "STEP 2 · 1H",
+        pill: "1H 回調",
         badge: "2 / 4",
         tfTag: "1H 小時",
         headline: "1H：慢回調紅 EMA50（未碰昨高低）",
@@ -371,11 +371,11 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "4h",
-        pill: "STEP 3 · 4H",
+        pill: "4H 定招",
         badge: "3 / 4",
         tfTag: "4H 定招",
         headline: "4H：同步碰紅 EMA50 ＋ 煞車 ＝ 新第一招",
-        subtitle: "對照原課圖 1：4H 與 1H 雙時框同時碰線共振（勝率最高）",
+        subtitle: "雙時框同時碰線共振（勝率最高）＋ 長下影線確認",
         mode: "chart",
         minP: 2604,
         maxP: 2666,
@@ -386,7 +386,7 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "5m",
-        pill: "STEP 4 · 5M",
+        pill: "5M 進場",
         badge: "4 / 4",
         tfTag: "5M 進場",
         headline: "5M：BOS 回調 OB 掛單 → BE → 1:3R",
@@ -417,10 +417,10 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
     stages: [
       {
         id: "result",
-        pill: "成果 RESULT",
+        pill: "成果",
         badge: "成果",
         tfTag: "XAUUSD · 5M · 1:3R",
-        headline: "新第二招 1:3R 成果：4H 強勢不回碰，1H 接力起飛",
+        headline: "新第二招 1:3R：4H 強勢不回碰，1H 接力",
         subtitle: "4H 懸在 EMA50 順勢側 → 1H 回調 50 接力 → 順大勢拿 1:3R",
         mode: "chart",
         minP: 2636,
@@ -441,9 +441,9 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "overview",
-        pill: "總覽 OVERVIEW",
+        pill: "總覽",
         badge: "順序",
-        tfTag: "TOP-DOWN 4 步",
+        tfTag: "1D→1H→4H→5M",
         headline: "新第二招看盤順序：1D → 1H → 4H → 5M",
         subtitle: "1H 回調 EMA50，但 4H 太強沒回碰線（停在線上放緩）",
         mode: "overview",
@@ -460,7 +460,7 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "1d",
-        pill: "STEP 1 · 1D",
+        pill: "1D 定勢",
         badge: "1 / 4",
         tfTag: "1D 日線",
         headline: "1D：純強動能 K ＋ 前方空間開闊",
@@ -475,7 +475,7 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "1h",
-        pill: "STEP 2 · 1H",
+        pill: "1H 回調",
         badge: "2 / 4",
         tfTag: "1H 小時",
         headline: "1H：慢回調紅 EMA50（未碰昨高低）",
@@ -493,11 +493,11 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "4h",
-        pill: "STEP 3 · 4H",
+        pill: "4H 定招",
         badge: "3 / 4",
         tfTag: "4H 定招",
         headline: "4H：維持在 EMA50 上方順勢側 ＝ 新第二招",
-        subtitle: "對照原課圖 2：4H 僅節奏放慢、未回碰紅 EMA50，順大勢做多",
+        subtitle: "4H 僅節奏放慢、未回碰紅線，順大勢續攻",
         mode: "chart",
         minP: 2604,
         maxP: 2669,
@@ -508,7 +508,7 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "5m",
-        pill: "STEP 4 · 5M",
+        pill: "5M 進場",
         badge: "4 / 4",
         tfTag: "5M 進場",
         headline: "5M：BOS 回調 OB 掛單 → BE → 1:3R",
@@ -539,10 +539,10 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
     stages: [
       {
         id: "result",
-        pill: "成果 RESULT",
+        pill: "成果",
         badge: "成果",
-        tfTag: "XAUUSD · 5M · 保守鎖 4H 50",
-        headline: "新第三招成果：逆 4H 反抽，止盈鎖定 4H EMA50",
+        tfTag: "XAUUSD · 5M · 鎖 4H 50",
+        headline: "新第三招：逆 4H 反抽，止盈鎖 4H EMA50",
         subtitle: "1H 守 EMA50 但 4H 在線下 → 屬反抽單，遇 4H EMA50 保守止盈",
         mode: "chart",
         minP: 2632,
@@ -563,9 +563,9 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "overview",
-        pill: "總覽 OVERVIEW",
+        pill: "總覽",
         badge: "順序",
-        tfTag: "TOP-DOWN 4 步",
+        tfTag: "1D→1H→4H→5M",
         headline: "新第三招看盤順序：1D → 1H → 4H（反側）→ 5M",
         subtitle: "1H 回調 EMA50，但 4H 還在反側 → 保守止盈設在 4H EMA50",
         mode: "overview",
@@ -582,7 +582,7 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "1d",
-        pill: "STEP 1 · 1D",
+        pill: "1D 定勢",
         badge: "1 / 4",
         tfTag: "1D 日線",
         headline: "1D：純強動能 K ＋ 確認有空間回到 4H 50",
@@ -597,11 +597,11 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "1h",
-        pill: "STEP 2 · 1H",
+        pill: "1H 回調",
         badge: "2 / 4",
         tfTag: "1H 小時",
         headline: "1H：慢回調守住紅 EMA50（未碰昨高低）",
-        subtitle: "對照原課圖 3：1H 必須穩守 EMA50 上方（若 1H 破線即為淘汰舊三招！）",
+        subtitle: "1H 必須守在 EMA50 上方（若 1H 破線＝淘汰舊三招！）",
         mode: "chart",
         minP: 2618,
         maxP: 2662,
@@ -615,11 +615,11 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "4h",
-        pill: "STEP 3 · 4H",
+        pill: "4H 定招",
         badge: "3 / 4",
         tfTag: "4H 定招",
         headline: "4H：價格在 EMA50 下方（反側）＝ 新第三招",
-        subtitle: "對照原課圖 3：4H 偏逆勢結構，上方 4H EMA50 即為關鍵反壓止盈位",
+        subtitle: "4H 偏逆勢結構，上方 4H EMA50 即為關鍵止盈位",
         mode: "chart",
         minP: 2622,
         maxP: 2662,
@@ -630,7 +630,7 @@ export const REPLAY_PLAYBOOKS: ReplayPlaybook[] = [
       },
       {
         id: "5m",
-        pill: "STEP 4 · 5M",
+        pill: "5M 進場",
         badge: "4 / 4",
         tfTag: "5M 進場",
         headline: "5M：BOS 回調 OB → BE → 抵 4H EMA50 止盈",
@@ -1115,14 +1115,6 @@ export class StrategyReplayModal extends Modal {
       ctx.fillRect(rx, yTp, rw, yEntry - yTp);
       ctx.fillStyle = "rgba(242, 54, 69, 0.12)";
       ctx.fillRect(rx, yEntry, rw, ySl - yEntry);
-
-      ctx.font = "bold 11.5px sans-serif";
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(52, 211, 153, 0.78)";
-      ctx.fillText("報酬（大）", axisX - 8, yTp + 14);
-      ctx.fillStyle = "rgba(248, 113, 113, 0.78)";
-      ctx.fillText("風險（小）", axisX - 8, (yEntry + ySl) / 2);
     }
 
     if (stage.obBox && barCount >= stage.obBox.startIdx + 1) {
