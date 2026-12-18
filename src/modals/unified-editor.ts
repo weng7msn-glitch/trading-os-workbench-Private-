@@ -1298,7 +1298,7 @@ export class UnifiedEditorModal extends Modal {
         const stepInp = stepCell.createEl("input", {
           type: "text",
           value: (lad.steps || []).map((x: any) => x.join(":")).join(" → "),
-          placeholder: "1D:定勢 → 4H:定三招 → 1H:慢回踩 → 5M:進場",
+          placeholder: "1D:定勢 → 4H:定三招 → 1H:慢回調 → 5M:進場",
         });
         stepInp.oninput = () => {
           lad.steps = stepInp.value

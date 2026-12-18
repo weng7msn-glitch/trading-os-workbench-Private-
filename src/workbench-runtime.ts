@@ -348,7 +348,7 @@ const VACCINE_DICT = [
   { tag: "#錯_報復交易", def: "剛止損不甘心，15 分鐘內情緒化連開單", rx: "止損後強制離屏 30 分鐘；日虧 3 單硬性鎖機" },
   { tag: "#錯_移止損", def: "浮虧逼近止損時心存僥倖將止損拉遠（最高紅牌）", rx: "下單即鎖死止損，絕不往虧損方向移動任何 1 點" },
   { tag: "#錯_手癢雜訊單", def: "明知非 A+（< 1:3R 或盤整雜訊），無聊下單", rx: "改開 TV 重播練模擬，絕不碰實時爛盤" },
-  { tag: "#錯_碰昨日高低位", def: "違反 0721 鐵律，1H 回踩前已觸碰 PDH/PDL 仍硬做", rx: "摸過昨日高低位直接跳過，改等下一輪結構" },
+  { tag: "#錯_碰昨日高低位", def: "違反 0721 鐵律，1H 回調前已觸碰 PDH/PDL 仍硬做", rx: "摸過昨日高低位直接跳過，改等下一輪結構" },
   { tag: "#錯_障礙空間不足", def: "前方月 Pivot／D1 EMA50 卡位，保本空間 < 1:1.2 或 < 1:3R", rx: "先量 TP 與障礙距離再掛單，空間不夠堅決放棄" },
   { tag: "#錯_未推減半或BE", def: "已達 +0.8R～1.0R 或觸 Pivot 卻未壓 -0.5R／BE 導致反轉全損", rx: "到點機械式執行減半與推平保，不幻想直接破高" },
   { tag: "#錯_數據或重倉硬幹", def: "紅標新聞前硬進、風險超標（>1% 或半倉期 >0.5%）、熔斷偷下單", rx: "開盤先對日曆，算倉鎖死風險百分比，熔斷強制離席" },
@@ -1149,7 +1149,7 @@ class PreTradeCreateModal extends Modal {
 
     const m5Inp = addField(mtfGrid, "5M / 1H 入場觸發點（必填）", document.createElement("input"));
     m5Inp.type = "text";
-    m5Inp.placeholder = "例：5M BOS 回踩未測 OB / OTE";
+    m5Inp.placeholder = "例：5M BOS 回調未測 OB / OTE";
 
     const devilInp1 = addField(mtfGrid, "最大潛在盲點 1（魔鬼代言人）", document.createElement("input"));
     devilInp1.type = "text";
@@ -1332,7 +1332,7 @@ const DEFAULT_STRATEGIES = [
     defaultSetup: "動能回流 1",
     rule: "⛔ 原課鐵律：四分屏僅留唯一紅 EMA50（全系統刪 EMA20 與 5M 20/200）；原第三招（4H碰50但1H破50，勝率38%）已永久淘汰。",
     ladders: [
-      { lbl: "標準四分屏", diagramKey: "rev_tf_4", steps: [["1D", "純強動能 K 定向"], ["4H", "判斷新三大招"], ["1H", "動能回踩 EMA50"], ["5M", "破結構踩 OB/OTE"]] },
+      { lbl: "標準四分屏", diagramKey: "rev_tf_4", steps: [["1D", "純強動能 K 定向"], ["4H", "判斷新三大招"], ["1H", "動能回調 EMA50"], ["5M", "破結構踩 OB/OTE"]] },
     ],
     specs: [
       { k: "均線系統", v: "{red:唯一紅 EMA50}（紐約時區 **America/New_York**，OANDA 源）" },
@@ -1341,18 +1341,18 @@ const DEFAULT_STRATEGIES = [
     ],
     checks: [
       { key: "rev_d1", tag: "D1", cls: "", title: "D1 純強動能 K（無障礙）？", txt: "**D1 純強動能 K 線**：前根已收盤收極端前 1/3（拿掉釘型／吞噬／包覆／晨星夜星／高重疊），前方無 D1 EMA50／月 Pivot 卡位或緊通道（0918）" },
-      { key: "rev_1h", tag: "否決", cls: "veto", title: "1H 回踩 EMA50＋未碰昨日高低位？", txt: "**1H 回踩且未碰昨日高低位**：1H 強動能釋放後低動能回踩 EMA50，回踩前未觸碰或突破昨日高低位（0721 新規）；週一至週二收開盤跳空無視" },
+      { key: "rev_1h", tag: "否決", cls: "veto", title: "1H 回調 EMA50＋未碰昨日高低位？", txt: "**1H 回調且未碰昨日高低位**：1H 強動能釋放後低動能回調 EMA50，回調前未觸碰或突破昨日高低位（0721 新規）；週一至週二收開盤跳空無視" },
       { key: "rev_4h", tag: "共識", cls: "", title: "屬新三大招＋4H/1H 煞車力竭？", txt: "**新三大招＋4H/1H 煞車力竭**：4H 屬新 1/2/3 招（淘汰 38% 舊第三招）；4H（1~2 根）與 1H 見長影線／釘形／吞噬 K 煞車力竭即屬高勝率機會（若踩 1H/4H OB 反轉則質量更高）" },
-      { key: "rev_5m", tag: "否決", cls: "veto", title: "5M 破結構回踩 OB/OTE 且 ≥ 1:3R？", txt: "**5M 破結構（BOS）≥ 1:3R**：回踩未測 OB（可切 3M）／OTE（61.8%~79%），歐美 SL 底線 ≥ **5 點**，創高無結構採反向 **1.272**（0504）；{red:嚴禁縮窄止損湊數}" },
+      { key: "rev_5m", tag: "否決", cls: "veto", title: "5M 破結構回調 OB/OTE 且 ≥ 1:3R？", txt: "**5M 破結構（BOS）≥ 1:3R**：回調未測 OB（可切 3M）／OTE（61.8%~79%），歐美 SL 底線 ≥ **5 點**，創高無結構採反向 **1.272**（0504）；{red:嚴禁縮窄止損湊數}" },
     ],
     subSetups: [
-      { name: "新第一招", diagramKey: "rev_sub_1", desc: "1H 與 **4H 同時回踩 EMA50**（雙時框均線共振，最高勝率）", keys: ["動能回流 1"] },
-      { name: "新第二招", diagramKey: "rev_sub_2", desc: "1H 回踩 EMA50，4H 維持在 **EMA50 順勢側**（僅節奏放慢）", keys: ["動能回流 2"] },
-      { name: "新第三招", diagramKey: "rev_sub_3", desc: "1H 回踩 EMA50，4H 在 **EMA50 反側**（偏逆勢，保守止盈設 **4H EMA50** 或日線結構）", keys: ["動能回流 3", "動能回流 4"] },
+      { name: "新第一招", diagramKey: "rev_sub_1", desc: "1H 與 **4H 同時回調 EMA50**（雙時框均線共振，最高勝率）", keys: ["動能回流 1"] },
+      { name: "新第二招", diagramKey: "rev_sub_2", desc: "1H 回調 EMA50，4H 維持在 **EMA50 順勢側**（僅節奏放慢）", keys: ["動能回流 2"] },
+      { name: "新第三招", diagramKey: "rev_sub_3", desc: "1H 回調 EMA50，4H 在 **EMA50 反側**（偏逆勢，保守止盈設 **4H EMA50** 或日線結構）", keys: ["動能回流 3", "動能回流 4"] },
       { name: "原第三招", diagramKey: "rev_sub_ban", desc: "4H 碰 EMA50 但 1H 跌破 EMA50（回測勝率僅 38%，10 筆虧 6.5 筆）", keys: [], ban: true, staticKpi: "永久淘汰" },
     ],
     timeline: [
-      { cls: "", diagramKey: "rev_tl_entry", head: "進場執行（OB / OTE）", desc: "**4H / 1H** 長影線或吞噬 → **5M 破結構（BOS）** 直接回踩未測 **OB（可切 3M）** 或 **OTE 61.8%~79%**（無亞盤假突破仍常規做，有則勝率大幅加分）" },
+      { cls: "", diagramKey: "rev_tl_entry", head: "進場執行（OB / OTE）", desc: "**4H / 1H** 長影線或吞噬 → **5M 破結構（BOS）** 直接回調未測 **OB（可切 3M）** 或 **OTE 61.8%~79%**（無亞盤假突破仍常規做，有則勝率大幅加分）" },
       { cls: "guard", diagramKey: "rev_tl_be", head: "風險砍半至 -0.5R", desc: "達 **0.8~1.0R**、或進場後**連三次受阻／退化為通道內小通道（1103）**時，立刻拉近止損將風險砍半至 {amber:-0.5R}（倉位不變）；動能回流{red:嚴禁過早部分平倉}" },
       { cls: "guard", diagramKey: "rev_tl_trail", head: "平價保護與 1H EMA50 移損", desc: "觸首個 **Pivot 樞軸線**推 **平價保護（BE）** → 沿 **1H EMA50** 移動止損 → 追隨 **1H 結構前低／高**讓利潤奔跑（創歷史新高採反向 **1.272** TP，0504）" },
       { cls: "exit", diagramKey: "rev_tl_time_exit", head: "跨時段無動能／8h 離場", desc: "進場後橫盤滿 **8 小時**無動能（0724），或從**倫敦盤拖到紐約盤仍無動能（1030）**、通道退化／OB 屢觸不彈 → 主動減半或手動離場" },
@@ -1428,13 +1428,13 @@ const DEFAULT_STRATEGIES = [
     checks: [
       { key: "v7_range", tag: "區間", cls: "", title: "D1 外部區間＋1H Order Flow 對齊？", txt: "**雙時框定偏向**：D1 外部區間＋1H Order Flow（或 4H+30M）單一偏向禁雙刷；`1H` 混亂或積累期跳過；{red:禁單看 PDH/PDL 或週線定偏向}" },
       { key: "v7_outer", tag: "否決", cls: "veto", title: "位於流動性外側（非箱體中軸）？", txt: "**外側黃金法則**：價格已觸及外部／內部流動性或 PDH/PDL **外側**，絕不在震盪箱體中軸內耗" },
-      { key: "v7_pat", tag: "形態", cls: "", title: "掃蕩收回（六形態/1H經典K）或真破？", txt: "**右側確認（不接飛刀）**：先寫好劇本待警報響，掃蕩後等實體收回（六大形態壓縮回踩 **38.2%～48%**，**超 50% 必棄**；或 **1H 經典 K**）；OB 須掃蕩＋BOS" },
-      { key: "v7_rr", tag: "否決", cls: "veto", title: "外側止損反推入場 ≥ 1:2R？", txt: "**先定損與目標反推入場**：結構外側留充足呼吸空間，至對側未測流動性至少 {green:≥ 1:2R}（安全損門檻 **1:1.3R**；過遠則切微觀激進損／等回踩／棄單）" },
+      { key: "v7_pat", tag: "形態", cls: "", title: "掃蕩收回（六形態/1H經典K）或真破？", txt: "**右側確認（不接飛刀）**：先寫好劇本待警報響，掃蕩後等實體收回（六大形態壓縮回調 **38.2%～48%**，**超 50% 必棄**；或 **1H 經典 K**）；OB 須掃蕩＋BOS" },
+      { key: "v7_rr", tag: "否決", cls: "veto", title: "外側止損反推入場 ≥ 1:2R？", txt: "**先定損與目標反推入場**：結構外側留充足呼吸空間，至對側未測流動性至少 {green:≥ 1:2R}（安全損門檻 **1:1.3R**；過遠則切微觀激進損／等回調／棄單）" },
     ],
     subSetups: [
       { name: "六大微觀形態", diagramKey: "v7_sub_1", desc: "U 轉 / QM / W 掃 / 頭肩雙掃 / **Allen 最愛 PO3** / 橫盤壓縮（最佳 `38.2%～48%`，**超 50% 必棄**；延遲入場大 K 走遠即棄）", keys: ["流動性（六大形態）", "v7.0 流動性（六大形態）"] },
       { name: "大實體真破位", diagramKey: "v7_sub_2", desc: "單根強動能大實體衝出邊界收線確認，順破位看下個未測流動性池", keys: ["流動性（真破位）", "v7.0 流動性（真破位）"] },
-      { name: "1H 經典 K 簡化", diagramKey: "v7_sub_3", desc: "看不清 5M 六形態時直退 **1H Pin Bar／吞噬／晨星／夜星**（止損過大毀賠率則等回踩或棄單）", keys: ["流動性（1H 經典 K）", "v7.0 流動性（1H 經典 K）", "流動性 SBL / 1H 簡化"] },
+      { name: "1H 經典 K 簡化", diagramKey: "v7_sub_3", desc: "看不清 5M 六形態時直退 **1H Pin Bar／吞噬／晨星／夜星**（止損過大毀賠率則等回調或棄單）", keys: ["流動性（1H 經典 K）", "v7.0 流動性（1H 經典 K）", "流動性 SBL / 1H 簡化"] },
       { name: "高階 EMA 加倉", diagramKey: "v7_sub_4", desc: "僅穩盈個人帳：底倉保本後「壓縮→收盤破位」獨立 **1:2R**，**10/20 交叉全平**", keys: ["流動性（EMA 加倉）", "v7.0 流動性（EMA 加倉）"] },
       { name: "中軸 / 單看 PDH", diagramKey: "v7_sub_ban", desc: "箱體中軸內耗、只看 PDH/PDL 自製盲點、或被掃超極值原地重進", keys: [], ban: true, staticKpi: "嚴格禁止" },
     ],

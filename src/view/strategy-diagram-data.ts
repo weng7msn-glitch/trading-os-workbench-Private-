@@ -209,7 +209,7 @@ const TIMESTAMP_TOPICS: Record<string, string> = {
   [`${NOTE_1103}#50:29`]: "連三次受阻立即壓損 -0.5R",
   [`${NOTE_V7_D1}#23:00`]: "內外部流動性邊界與外側出手",
   [`${NOTE_V7_D3}#00:00`]: "U 轉破位與安全損 1:1.3R",
-  [`${NOTE_V7_D3}#07:47`]: "QM／W 掃／形態回踩位置",
+  [`${NOTE_V7_D3}#07:47`]: "QM／W 掃／形態回調位置",
   [`${NOTE_V7_D3}#14:39`]: "頭肩雙掃／PO3／橫盤壓縮",
   [`${NOTE_V7_D3}#23:17`]: "1H 經典 K 簡化與禁原地重進",
   [`${NOTE_V7_D3}#30:04`]: "昨日高低點推演與禁中軸內耗",
@@ -325,10 +325,10 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
   },
   rev_sub_1: {
     imgCode: "REV-06",
-    title: "新第一招｜1H＋4H 同時回踩 EMA50",
+    title: "新第一招｜1H＋4H 同時回調 EMA50",
     svg: wrapSvg16x9(
       `<line x1="600" y1="18" x2="600" y2="657" stroke="#ffffff" stroke-width="3" stroke-opacity="0.75"/>` +
-      // 左欄：4H 同步回踩 EMA50
+      // 左欄：4H 同步回調 EMA50
       `<path d="M48 532 Q300 492 554 416" fill="none" stroke="#f23645" stroke-width="4.5"/>` +
       tvBar(88, 370, 92, true, 352, 480, 26) +
       tvBar(128, 250, 120, true, 232, 386, 26) +
@@ -338,7 +338,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       tvBar(282, 416, 56, false, 402, 496, 24) +
       tvBar(320, 352, 72, true, 336, 442, 26) +
       tvBar(360, 258, 94, true, 238, 368, 26) +
-      // 右欄：1H 回踩 EMA50 ＋ 等 5M BOS 進場
+      // 右欄：1H 回調 EMA50 ＋ 等 5M BOS 進場
       `<path d="M646 532 Q900 492 1152 416" fill="none" stroke="#f23645" stroke-width="4.5"/>` +
       `<line x1="754" y1="230" x2="1146" y2="230" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 6"/>` +
       tvBar(686, 362, 108, true, 348, 488, 26) +
@@ -352,24 +352,24 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<line x1="917" y1="448" x2="1055" y2="144" stroke="#089981" stroke-width="2.6" stroke-dasharray="8 6"/>` +
       `<polyline points="1038,156 1055,144 1060,164" fill="none" stroke="#089981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` +
       // 第一層圖層：純白/綠/紅無陰影黑體文字＋矢量徽章
-      `<text x="275" y="64" fill="#ffffff" font-size="32" font-weight="800" text-anchor="middle">4H 同步回踩 EMA50</text>` +
+      `<text x="275" y="64" fill="#ffffff" font-size="32" font-weight="800" text-anchor="middle">4H 同步回調 EMA50</text>` +
       badgeOk(464, 54, 16) +
       `<text x="550" y="466" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">4H EMA50</text>` +
       `<line x1="294" y1="484" x2="366" y2="554" stroke="#ffffff" stroke-width="2.2"/><circle cx="294" cy="484" r="6" fill="#ffffff"/>` +
-      `<text x="374" y="562" fill="#ffffff" font-size="20" font-weight="700">回踩</text>` +
-      `<text x="875" y="64" fill="#ffffff" font-size="32" font-weight="800" text-anchor="middle">1H 同步回踩 EMA50</text>` +
+      `<text x="374" y="562" fill="#ffffff" font-size="20" font-weight="700">回調</text>` +
+      `<text x="875" y="64" fill="#ffffff" font-size="32" font-weight="800" text-anchor="middle">1H 同步回調 EMA50</text>` +
       badgeOk(1064, 54, 16) +
       `<text x="1146" y="216" fill="#ffffff" font-size="20" font-weight="700" text-anchor="end">等 5M BOS 確認進場</text>` +
       `<text x="1148" y="466" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">1H EMA50</text>` +
       `<line x1="917" y1="478" x2="962" y2="554" stroke="#ffffff" stroke-width="2.2"/><circle cx="917" cy="478" r="6" fill="#ffffff"/>` +
-      `<text x="970" y="562" fill="#ffffff" font-size="20" font-weight="700">回踩</text>`
+      `<text x="970" y="562" fill="#ffffff" font-size="20" font-weight="700">回調</text>`
     ),
-    caption: "判：1H 回踩 EMA50 且 4H 同時回踩 EMA50；做：等 5M 破結構（BOS）確認後進場",
+    caption: "判：1H 回調 EMA50 且 4H 同時回調 EMA50；做：等 5M 破結構（BOS）確認後進場",
     source: { label: "📺 29課・動能回流最新更新 · 02:47", notePath: NOTE_29 },
   },
   rev_sub_2: {
     imgCode: "REV-07",
-    title: "新第二招｜1H 回踩 EMA50、4H 在順勢側",
+    title: "新第二招｜1H 回調 EMA50、4H 在順勢側",
     svg: wrapSvg16x9(
       `<line x1="600" y1="18" x2="600" y2="657" stroke="#ffffff" stroke-width="3" stroke-opacity="0.75"/>` +
       // 左欄：4H 維持在 EMA50 順勢側（未碰觸 4H EMA50，僅節奏放慢）
@@ -381,7 +381,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       tvBar(244, 280, 32, false, 266, 328, 24) +
       tvBar(282, 246, 58, true, 228, 318, 26) +
       tvBar(322, 182, 64, true, 166, 262, 26) +
-      // 右欄：1H 回踩 EMA50
+      // 右欄：1H 回調 EMA50
       `<path d="M646 532 Q900 492 1152 416" fill="none" stroke="#f23645" stroke-width="4.5"/>` +
       tvBar(686, 362, 108, true, 348, 488, 26) +
       tvBar(726, 230, 132, true, 214, 376, 26) +
@@ -399,19 +399,19 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="550" y="524" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">4H EMA50</text>` +
       `<line x1="256" y1="312" x2="296" y2="394" stroke="#ffffff" stroke-width="2.2"/><circle cx="256" cy="312" r="6" fill="#ffffff"/>` +
       `<text x="304" y="402" fill="#ffffff" font-size="20" font-weight="700">（節奏放慢）</text>` +
-      `<text x="875" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">1H 回踩 EMA50 接力</text>` +
+      `<text x="875" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">1H 回調 EMA50 接力</text>` +
       badgeOk(1062, 54, 16) +
       `<text x="1148" y="466" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">1H EMA50</text>` +
       `<text x="1065" y="130" fill="#089981" font-size="20" font-weight="800" text-anchor="middle">順日線延伸大空間</text>` +
       `<line x1="917" y1="478" x2="962" y2="554" stroke="#ffffff" stroke-width="2.2"/><circle cx="917" cy="478" r="6" fill="#ffffff"/>` +
-      `<text x="970" y="562" fill="#ffffff" font-size="20" font-weight="700">回踩</text>`
+      `<text x="970" y="562" fill="#ffffff" font-size="20" font-weight="700">回調</text>`
     ),
-    caption: "判：4H 維持在 EMA50 順勢側（僅節奏放慢），1H 回踩 EMA50；做：順日線趨勢延伸目標",
+    caption: "判：4H 維持在 EMA50 順勢側（僅節奏放慢），1H 回調 EMA50；做：順日線趨勢延伸目標",
     source: { label: "📺 29課・動能回流最新更新 · 02:47 / v5_day2 · 29:21", notePath: NOTE_V5_D2 },
   },
   rev_sub_3: {
     imgCode: "REV-08",
-    title: "新第三招｜1H 回踩 EMA50、4H 在反側（偏逆勢）",
+    title: "新第三招｜1H 回調 EMA50、4H 在反側（偏逆勢）",
     svg: wrapSvg16x9(
       `<line x1="600" y1="18" x2="600" y2="657" stroke="#ffffff" stroke-width="3" stroke-opacity="0.75"/>` +
       // 左欄：4H 仍在 EMA50 反側（補滿K線反彈結構，止盈精準停在 4H EMA50，用圖說話不放多餘文字）
@@ -426,7 +426,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       tvBar(304, 296, 60, true, 280, 372, 26) +
       `<line x1="317" y1="286" x2="380" y2="216" stroke="#089981" stroke-width="2.6" stroke-dasharray="7 5"/>` +
       `<circle cx="380" cy="216" r="6" fill="#089981"/>` +
-      // 右欄：1H 回踩 EMA50（止盈停在 4H EMA50 / 日線結構）
+      // 右欄：1H 回調 EMA50（止盈停在 4H EMA50 / 日線結構）
       `<line x1="646" y1="168" x2="1152" y2="168" stroke="#089981" stroke-width="2.6" stroke-dasharray="9 6"/>` +
       `<path d="M646 538 Q900 502 1152 432" fill="none" stroke="#f23645" stroke-width="4.5"/>` +
       tvBar(686, 370, 106, true, 356, 494, 26) +
@@ -442,14 +442,14 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="300" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">4H 仍在 EMA50 反側（偏逆勢）</text>` +
       `<text x="550" y="152" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">4H EMA50（在上方）</text>` +
       `<text x="550" y="244" fill="#089981" font-size="19" font-weight="700" text-anchor="end">保守止盈目標</text>` +
-      `<text x="875" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">1H 回踩 EMA50</text>` +
+      `<text x="875" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">1H 回調 EMA50</text>` +
       badgeOk(1030, 54, 16) +
       `<text x="1148" y="152" fill="#089981" font-size="20" font-weight="800" text-anchor="end">止盈：4H EMA50 / 日線結構</text>` +
       `<text x="1148" y="492" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">1H EMA50</text>` +
       `<line x1="889" y1="478" x2="940" y2="568" stroke="#ffffff" stroke-width="2.2"/><circle cx="889" cy="478" r="6" fill="#ffffff"/>` +
-      `<text x="948" y="576" fill="#ffffff" font-size="20" font-weight="700">回踩</text>`
+      `<text x="948" y="576" fill="#ffffff" font-size="20" font-weight="700">回調</text>`
     ),
-    caption: "判：1H 回踩 EMA50 但 4H 仍在 EMA50 反側（偏逆勢）；做：保守止盈設於 4H EMA50 或日線結構",
+    caption: "判：1H 回調 EMA50 但 4H 仍在 EMA50 反側（偏逆勢）；做：保守止盈設於 4H EMA50 或日線結構",
     guardrail: "偏逆勢結構，抵 4H EMA50 或日線結構宜保守止盈。",
     source: { label: "📺 29課・動能回流最新更新 · 02:47 / v5_day2 · 45:03", notePath: NOTE_V5_D2 },
   },
@@ -475,10 +475,10 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       tvBar(846, 418, 96, false, 404, 534, 28) +
       badgeNo(1042, 440, 32) +
       // 第一層圖層：純白/綠/紅無陰影黑體文字＋矢量徽章
-      `<text x="300" y="64" fill="#ffffff" font-size="32" font-weight="800" text-anchor="middle">4H 雖回踩均線</text>` +
+      `<text x="300" y="64" fill="#ffffff" font-size="32" font-weight="800" text-anchor="middle">4H 雖回調均線</text>` +
       `<text x="550" y="466" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">4H EMA50</text>` +
       `<line x1="316" y1="468" x2="366" y2="546" stroke="#ffffff" stroke-width="2.2"/><circle cx="316" cy="468" r="6" fill="#ffffff"/>` +
-      `<text x="374" y="554" fill="#ffffff" font-size="20" font-weight="700">4H 回踩均線</text>` +
+      `<text x="374" y="554" fill="#ffffff" font-size="20" font-weight="700">4H 回調均線</text>` +
       `<text x="875" y="64" fill="#ffffff" font-size="32" font-weight="800" text-anchor="middle">1H 實體已跌破 EMA50</text>` +
       badgeNo(1078, 54, 16) +
       `<text x="1148" y="316" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">1H EMA50</text>` +
@@ -543,17 +543,17 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
   },
   rev_1h: {
     imgCode: "REV-03",
-    title: "0721 新規｜1H 回踩不碰昨日高低位",
+    title: "0721 新規｜1H 回調不碰昨日高低位",
     svg: wrapSvg16x9(
       `<line x1="600" y1="18" x2="600" y2="657" stroke="#ffffff" stroke-width="3" stroke-opacity="0.75"/>` +
-      // 左欄幾何：PDH (y=138) + PDL (y=588) + 1H EMA50 + 強動能2大陽上衝 + 低動能6小陰緩步階梯回踩
+      // 左欄幾何：PDH (y=138) + PDL (y=588) + 1H EMA50 + 強動能2大陽上衝 + 低動能6小陰緩步階梯回調
       `<line x1="48" y1="138" x2="554" y2="138" stroke="#f23645" stroke-width="2.4" stroke-dasharray="10 6"/>` +
       `<line x1="48" y1="588" x2="554" y2="588" stroke="#f23645" stroke-width="2.4" stroke-dasharray="10 6"/>` +
       `<path d="M48 518 Q300 486 554 416" fill="none" stroke="#f23645" stroke-width="4.5"/>` +
       // 強動能釋放（2根陡峭大陽，留出左側上方純白文字區）
       tvBar(108, 392, 108, true, 380, 514, 28) +
       tvBar(146, 242, 150, true, 230, 404, 28) +
-      // 低動能慢回踩（6根極小實體緩降，第6根精準踩到 1H EMA50 y≈472）
+      // 低動能慢回調（6根極小實體緩降，第6根精準踩到 1H EMA50 y≈472）
       tvBar(184, 242, 28, false, 232, 284, 18) +
       tvBar(212, 270, 32, false, 258, 314, 18) +
       tvBar(240, 302, 28, true, 290, 342, 18) +
@@ -563,7 +563,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       // 踩線後轉強
       tvBar(358, 352, 76, true, 336, 448, 24) +
       tvBar(394, 272, 80, true, 254, 368, 24) +
-      // 右欄幾何：PDH + PDL + 先刺穿 PDH 再回踩
+      // 右欄幾何：PDH + PDL + 先刺穿 PDH 再回調
       `<line x1="646" y1="138" x2="1152" y2="138" stroke="#f23645" stroke-width="2.4" stroke-dasharray="10 6"/>` +
       `<line x1="646" y1="588" x2="1152" y2="588" stroke="#f23645" stroke-width="2.4" stroke-dasharray="10 6"/>` +
       `<path d="M646 518 Q900 486 1152 416" fill="none" stroke="#f23645" stroke-width="4.5"/>` +
@@ -587,7 +587,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<line x1="146" y1="300" x2="108" y2="232" stroke="#ffffff" stroke-width="2.2"/><circle cx="146" cy="300" r="5.5" fill="#ffffff"/>` +
       `<text x="48" y="218" fill="#ffffff" font-size="18" font-weight="700">強動能釋放</text>` +
       `<line x1="333" y1="472" x2="368" y2="542" stroke="#ffffff" stroke-width="2.2"/><circle cx="333" cy="472" r="6" fill="#ffffff"/>` +
-      `<text x="376" y="550" fill="#ffffff" font-size="19" font-weight="700">低動能回踩</text>` +
+      `<text x="376" y="550" fill="#ffffff" font-size="19" font-weight="700">低動能回調</text>` +
       `<text x="875" y="64" fill="#ffffff" font-size="32" font-weight="800" text-anchor="middle">先碰昨日高低位</text>` +
       badgeNo(1038, 54, 16) +
       `<text x="1148" y="124" fill="#f23645" font-size="19" font-weight="700" text-anchor="end">昨日高點（PDH）</text>` +
@@ -598,8 +598,8 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="1082" y="336" fill="#f23645" font-size="21" font-weight="800" text-anchor="middle">假突破風險</text>` +
       `<text x="1082" y="366" fill="#ffffff" font-size="19" font-weight="700" text-anchor="middle">一票否決・跳過</text>`
     ),
-    caption: "判：1H 強動能釋放後低動能回踩 EMA50，全程留在昨日高低位（PDH/PDL）內",
-    guardrail: "回踩前先碰到或突破昨日高低位，直接跳過。",
+    caption: "判：1H 強動能釋放後低動能回調 EMA50，全程留在昨日高低位（PDH/PDL）內",
+    guardrail: "回調前先碰到或突破昨日高低位，直接跳過。",
     source: { label: "📺 0721 直播新規 · 04:59", notePath: NOTE_0721_RAW },
   },
   rev_4h: {
@@ -676,7 +676,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       // 中央白線隔板＋右區（兩張極簡圖形化禁止對照）
       `<line x1="815" y1="18" x2="815" y2="657" stroke="#ffffff" stroke-width="3" stroke-opacity="0.75"/>` +
       `<line x1="836" y1="358" x2="1176" y2="358" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>` +
-      // 右上小圖：直接飛走不回踩 ❌
+      // 右上小圖：直接飛走不回調 ❌
       `<line x1="860" y1="230" x2="1140" y2="230" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="6 5"/>` +
       tvBar(880, 242, 48, false, 228, 305, 18) +
       tvBar(914, 198, 62, true, 184, 272, 18) +
@@ -690,7 +690,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<line x1="860" y1="582" x2="1010" y2="582" stroke="#f23645" stroke-width="2.2"/>` +
       badgeNo(1072, 512, 30) +
       // 第一層圖層：FluxCharts 極簡白/綠/紅三色文字＋矢量徽章
-      `<text x="415" y="62" fill="#ffffff" font-size="34" font-weight="800" text-anchor="middle">5M 破結構（BOS）回踩 OB / OTE</text>` +
+      `<text x="415" y="62" fill="#ffffff" font-size="34" font-weight="800" text-anchor="middle">5M 破結構（BOS）回調 OB / OTE</text>` +
       `<text x="776" y="106" fill="#089981" font-size="20" font-weight="700" text-anchor="end">目標 TP ≥ 1:3R</text>` +
       `<text x="776" y="248" fill="#ffffff" font-size="20" font-weight="700" text-anchor="end">5M BOS 破結構</text>` +
       `<text x="762" y="416" fill="#ffffff" font-size="19" font-weight="700" text-anchor="end">OB（可切 3M）/ OTE 61.8%~79%</text>` +
@@ -700,24 +700,24 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="762" y="606" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">外側 SL（嚴禁縮窄湊數）</text>` +
       badgeNo(914, 56, 17) +
       `<text x="944" y="64" fill="#f23645" font-size="30" font-weight="800">一票否決</text>` +
-      `<text x="1008" y="328" fill="#ffffff" font-size="20" font-weight="700" text-anchor="middle">不回踩起飛・不追高</text>` +
+      `<text x="1008" y="328" fill="#ffffff" font-size="20" font-weight="700" text-anchor="middle">不回調起飛・不追高</text>` +
       `<text x="1090" y="424" fill="#f23645" font-size="18" font-weight="700" text-anchor="end">障礙 &lt; 1:1.2R</text>` +
       `<text x="1008" y="632" fill="#ffffff" font-size="20" font-weight="700" text-anchor="middle">空間不足 / 禁縮損湊數</text>`
     ),
-    caption: "判：5M 強動能 BOS 且前方空間 ≥ 1:3R；做：回踩未測 OB（可切 3M）或 OTE 61.8%～79% 掛限價",
-    guardrail: "不回踩直接起飛不追高；前方障礙拉不出 1:1~1.2R 或靠縮窄止損湊數一律跳過。",
+    caption: "判：5M 強動能 BOS 且前方空間 ≥ 1:3R；做：回調未測 OB（可切 3M）或 OTE 61.8%～79% 掛限價",
+    guardrail: "不回調直接起飛不追高；前方障礙拉不出 1:1~1.2R 或靠縮窄止損湊數一律跳過。",
     source: { label: "📺 29課・動能回流最新更新 · 08:49 / v5_day2 · 15:01", notePath: NOTE_29 },
   },
   rev_tl_entry: {
     imgCode: "REV-10",
-    title: "進場執行｜4H/1H 力竭 → 5M BOS 回踩未測 OB（可切 3M）/ OTE",
+    title: "進場執行｜4H/1H 力竭 → 5M BOS 回調未測 OB（可切 3M）/ OTE",
     svg: wrapSvg16x9(
       `<defs>` +
       `<linearGradient id="rev07-ob1-grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#089981" stop-opacity="0.16"/><stop offset="30%" stop-color="#089981" stop-opacity="0.44"/><stop offset="100%" stop-color="#089981" stop-opacity="0.44"/></linearGradient>` +
       `<linearGradient id="rev07-ob2-grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#089981" stop-opacity="0.16"/><stop offset="30%" stop-color="#089981" stop-opacity="0.44"/><stop offset="100%" stop-color="#089981" stop-opacity="0.44"/></linearGradient>` +
       `</defs>` +
       `<line x1="600" y1="18" x2="600" y2="657" stroke="#ffffff" stroke-width="3" stroke-opacity="0.75"/>` +
-      // 左欄：常規執行（先 4H/1H 力竭長影線/吞噬 → 5M BOS → 回踩未測 OB 可切 3M）
+      // 左欄：常規執行（先 4H/1H 力竭長影線/吞噬 → 5M BOS → 回調未測 OB 可切 3M）
       `<line x1="76" y1="252" x2="560" y2="252" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 6"/>` +
       `<rect x="148" y="376" width="390" height="106" fill="url(#rev07-ob1-grad)"/>` +
       tvBar(88, 316, 66, false, 302, 396, 22) +
@@ -730,7 +730,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       tvBar(346, 332, 66, false, 318, 416, 22) +
       `<line x1="357" y1="406" x2="450" y2="170" stroke="#089981" stroke-width="2.6" stroke-dasharray="8 6"/>` +
       `<polyline points="434,182 450,170 455,190" fill="none" stroke="#089981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` +
-      // 右欄：高勝率加分（先假突破亞盤高低點＋4H/1H 力竭 → 5M BOS → 回踩未測 OB 可切 3M）
+      // 右欄：高勝率加分（先假突破亞盤高低點＋4H/1H 力竭 → 5M BOS → 回調未測 OB 可切 3M）
       `<line x1="646" y1="472" x2="1156" y2="472" stroke="#f23645" stroke-width="2.4" stroke-dasharray="9 6"/>` +
       `<line x1="744" y1="242" x2="1156" y2="242" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 6"/>` +
       `<rect x="760" y="356" width="380" height="96" fill="url(#rev07-ob2-grad)"/>` +
@@ -752,7 +752,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="558" y="238" fill="#ffffff" font-size="19" font-weight="700" text-anchor="end">② 5M BOS 破結構</text>` +
       `<text x="546" y="362" fill="#ffffff" font-size="18" font-weight="700" text-anchor="end">未測 OB（可切 3M）/ OTE</text>` +
       `<line x1="357" y1="406" x2="386" y2="532" stroke="#ffffff" stroke-width="2.2"/><circle cx="357" cy="406" r="6" fill="#ffffff"/>` +
-      `<text x="394" y="539" fill="#ffffff" font-size="19" font-weight="700">③ 回踩掛限價</text>` +
+      `<text x="394" y="539" fill="#ffffff" font-size="19" font-weight="700">③ 回調掛限價</text>` +
       `<text x="875" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">亞盤假突破（高勝率加分）</text>` +
       badgeOk(1086, 54, 16) +
       `<text x="1154" y="228" fill="#ffffff" font-size="19" font-weight="700" text-anchor="end">② 5M BOS 破結構</text>` +
@@ -761,8 +761,8 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<line x1="725" y1="540" x2="770" y2="594" stroke="#ffffff" stroke-width="2.2"/><circle cx="725" cy="540" r="6" fill="#ffffff"/>` +
       `<text x="778" y="601" fill="#ffffff" font-size="19" font-weight="700">① 亞盤假突破＋4H/1H 力竭影線/吞噬</text>`
     ),
-    caption: "判：先見 4H/1H 長影線或吞噬（有亞盤假突破為高勝率加分，無仍常規做）；做：5M 破結構（BOS）直接回踩未測 OB（可切 3M）或 OTE 61.8%～79% 掛限價",
-    guardrail: "未見 4H/1H 力竭訊號前不盲目切入 5M；不回踩直接起飛不追高。",
+    caption: "判：先見 4H/1H 長影線或吞噬（有亞盤假突破為高勝率加分，無仍常規做）；做：5M 破結構（BOS）直接回調未測 OB（可切 3M）或 OTE 61.8%～79% 掛限價",
+    guardrail: "未見 4H/1H 力竭訊號前不盲目切入 5M；不回調直接起飛不追高。",
     source: { label: "📺 29課・動能回流最新更新 · 12:59", notePath: NOTE_29 },
   },
   rev_tl_be: {
@@ -821,7 +821,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<line x1="68" y1="500" x2="302" y2="500" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="6 6"/>` +
       `<line x1="302" y1="500" x2="456" y2="500" stroke="#089981" stroke-width="2.6" stroke-dasharray="8 5"/>` +
       `<line x1="68" y1="582" x2="338" y2="582" stroke="#f23645" stroke-width="2.6"/>` +
-      // 1H EMA50 均線軌道（進場即位於 EMA50 上方回踩處）
+      // 1H EMA50 均線軌道（進場即位於 EMA50 上方回調處）
       `<path d="M140 536 Q580 468 1050 264" fill="none" stroke="#f23645" stroke-width="3.6"/>` +
       // ① 觸 Pivot 瞬間垂直聯動，將 SL 推至 BE
       `<line x1="302" y1="366" x2="302" y2="500" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="5 4"/>` +
@@ -833,7 +833,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       // ③ 大浮盈時從 EMA50 後方升級鎖定 1H 結構前低
       `<line x1="662" y1="300" x2="945" y2="300" stroke="#089981" stroke-width="2.8" stroke-dasharray="8 5"/>` +
       `<line x1="742" y1="386" x2="742" y2="308" stroke="#089981" stroke-width="4"/><polyline points="731,323 742,308 753,323" fill="none" stroke="#089981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
-      // K 線群組（1H EMA50 回踩進場 → 觸 Pivot → 沿 EMA50 創高 → 大浮盈形成 1H 結構前低 → 打破 1H 結構鎖利出場）
+      // K 線群組（1H EMA50 回調進場 → 觸 Pivot → 沿 EMA50 創高 → 大浮盈形成 1H 結構前低 → 打破 1H 結構鎖利出場）
       tvBar(210, 496, 56, true, 482, 558, 24) +
       tvBar(250, 438, 58, true, 424, 506, 24) +
       tvBar(290, 354, 84, true, 340, 450, 24) +
@@ -923,7 +923,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       badgeOk(454, 525, 14) +
       `<text x="310" y="570" fill="#f23645" font-size="18" font-weight="700" text-anchor="middle">久盤「先掃損再飛」遠高於早平直接飛</text>` +
       `<text x="890" y="138" fill="#ffffff" font-size="24" font-weight="800" text-anchor="middle">情境 ② OB 屢觸不彈（動能消耗）</text>` +
-      `<text x="890" y="346" fill="#089981" font-size="20" font-weight="800" text-anchor="middle">多次回踩 OB 卻無法衝出</text>` +
+      `<text x="890" y="346" fill="#089981" font-size="20" font-weight="800" text-anchor="middle">多次回調 OB 卻無法衝出</text>` +
       `<text x="656" y="514" fill="#f23645" font-size="18" font-weight="800">原止損 SL</text>` +
       `<text x="890" y="538" fill="#ffffff" font-size="20" font-weight="800" text-anchor="middle">主動手動平倉（優於減半硬扛）</text>` +
       badgeOk(1062, 531, 14) +
@@ -1283,7 +1283,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       badgeNo(1062, 54, 16) +
       `<text x="900" y="544" fill="#f23645" font-size="20" font-weight="800" text-anchor="middle">市價進場若收拒絕長影線 → 零情緒秒平</text>`
     ),
-    caption: "判：突破大實體收盤須超越區間最長影線；做：邊界掛 Limit 等回踩，市價進收 Pinbar 秒平",
+    caption: "判：突破大實體收盤須超越區間最長影線；做：邊界掛 Limit 等回調，市價進收 Pinbar 秒平",
     source: { label: "📺 v5_day3_動能壓縮破位 · 15:42 / 0721", notePath: NOTE_V5_D3 },
   },
   sq_obs: {
@@ -1322,7 +1322,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="900" y="566" fill="#f23645" font-size="20" font-weight="800" text-anchor="middle">數據將至先減平・雙障礙直接跳過</text>`
     ),
     caption: "判：進場後 0.5～1 小時須避開重大數據（美指等 09:30 後）；禁：遠離 8EMA 卻貼近 4H 200SMA",
-    guardrail: "破位單止損須避開所有 EMA200 之外，防回踩掃流動性。",
+    guardrail: "破位單止損須避開所有 EMA200 之外，防回調掃流動性。",
     source: { label: "📺 v5_day3 · 10:39 · 19:15 / 1030 解剖", notePath: "Allen/回放《直播交易》+ 《交易解剖》/2026 第四季度/《交易解剖》1030 - 大家都有各自的觀點(整理).md" },
   },
   sq_tl_limit: {
@@ -1385,7 +1385,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="600" y="54" fill="#ffffff" font-size="32" font-weight="800" text-anchor="middle">+1.2R 零風險點（平 25% 鎖 +0.3R）＋ 4R 鎖利</text>` +
       `<text x="68" y="568" fill="#f23645" font-size="18" font-weight="700">原止損 SL</text>` +
       `<text x="720" y="518" fill="#089981" font-size="19" font-weight="800" text-anchor="end">移至破位前高低位（剩 0.3R 風險互抵歸零）</text>` +
-      `<text x="1076" y="430" fill="#ffffff" font-size="18" font-weight="700" text-anchor="end">進場價（不急著拉 BE 防被回踩洗掉）</text>` +
+      `<text x="1076" y="430" fill="#ffffff" font-size="18" font-weight="700" text-anchor="end">進場價（不急著拉 BE 防被回調洗掉）</text>` +
       `<text x="1076" y="302" fill="#089981" font-size="21" font-weight="800" text-anchor="end">① 觸 +1.2R：平 25% 入袋 +0.3R</text>` +
       `<text x="1076" y="142" fill="#089981" font-size="21" font-weight="800" text-anchor="end">② &gt; 4R：斐波鎖 75% 或清倉</text>` +
       badgeNo(320, 622, 14) +
@@ -1556,7 +1556,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<line x1="60" y1="536" x2="660" y2="536" stroke="#089981" stroke-width="2.4" stroke-dasharray="8 5"/>` +
       `<circle cx="505" cy="364" r="6" fill="#ffffff"/><line x1="505" y1="364" x2="570" y2="394" stroke="#ffffff" stroke-width="2"/>` +
       `<line x1="516" y1="478" x2="600" y2="524" stroke="#089981" stroke-width="2.8" stroke-dasharray="6 4"/><polyline points="586,526 600,524 594,510" fill="none" stroke="#089981" stroke-width="2.8"/>` +
-      // 右欄上：QM 形態（左高破底再回踩左高）
+      // 右欄上：QM 形態（左高破底再回調左高）
       `<line x1="740" y1="156" x2="1120" y2="156" stroke="#f23645" stroke-opacity="0.6" stroke-width="1.8" stroke-dasharray="5 4"/>` +
       tvBar(760, 174, 46, true, 156, 232, 16) +
       tvBar(792, 162, 74, false, 142, 248, 16) +
@@ -1586,13 +1586,13 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="576" y="400" fill="#089981" font-size="19" font-weight="800">D 進場</text>` +
       badgeOk(656, 393, 13) +
       `<text x="660" y="564" fill="#089981" font-size="18" font-weight="800" text-anchor="end">TP：下方未測 SSL（≥ 1:2R）</text>` +
-      `<text x="940" y="206" fill="#ffffff" font-size="18" font-weight="800">QM 回踩左側影線</text>` +
+      `<text x="940" y="206" fill="#ffffff" font-size="18" font-weight="800">QM 回調左側影線</text>` +
       `<text x="940" y="346" fill="#ffffff" font-size="18" font-weight="800">W 掃／頭肩雙掃收回</text>` +
       `<text x="940" y="504" fill="#089981" font-size="18" font-weight="800">U 轉＋橫盤壓縮（≤50%）</text>` +
       badgeNo(280, 622, 14) +
-      `<text x="304" y="629" fill="#f23645" font-size="19" font-weight="800">壓縮回踩 &gt; 50% 必棄・大 K 走遠不追・打損不原地重進</text>`
+      `<text x="304" y="629" fill="#f23645" font-size="19" font-weight="800">壓縮回調 &gt; 50% 必棄・大 K 走遠不追・打損不原地重進</text>`
     ),
-    caption: "判：A 外部累積 → M 掃蕩洗盤 → D 破位確認（壓縮回踩最佳 38.2%~48%，超 50% 必棄）；做：延遲入場等 D 段破位，大 K 走遠即棄",
+    caption: "判：A 外部累積 → M 掃蕩洗盤 → D 破位確認（壓縮回調最佳 38.2%~48%，超 50% 必棄）；做：延遲入場等 D 段破位，大 K 走遠即棄",
     guardrail: "同位被打損嚴禁原位重進，必等新形態。",
     source: { label: "📺 v7.0_day3 · 00:00 / 14:39", notePath: NOTE_V7_D3 },
   },
@@ -1625,7 +1625,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="275" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">大實體站穩真破位</text>` +
       badgeOk(464, 54, 16) +
       `<text x="542" y="144" fill="#089981" font-size="19" font-weight="800" text-anchor="end">TP：下個未測流動性池（≥ 1:2R）</text>` +
-      `<text x="362" y="396" fill="#089981" font-size="18" font-weight="800">收盤站穩／小回踩進</text>` +
+      `<text x="362" y="396" fill="#089981" font-size="18" font-weight="800">收盤站穩／小回調進</text>` +
       `<text x="430" y="562" fill="#f23645" font-size="18" font-weight="700" text-anchor="end">SL 放突破大 K 起點外側</text>` +
       `<text x="875" y="64" fill="#f23645" font-size="30" font-weight="800" text-anchor="middle">長影線刺破未站穩</text>` +
       badgeNo(1062, 54, 16) +
@@ -1666,9 +1666,9 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="875" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">1H 晨星 / 夜星簡化</text>` +
       badgeOk(1062, 54, 16) +
       `<text x="900" y="486" fill="#ffffff" font-size="19" font-weight="700" text-anchor="middle">3 根經典 K 收盤即確認（免盯 5M）</text>` +
-      `<text x="900" y="564" fill="#f23645" font-size="19" font-weight="800" text-anchor="middle">若 1H 止損過大毀賠率 → 等回踩或棄單 ❌</text>`
+      `<text x="900" y="564" fill="#f23645" font-size="19" font-weight="800" text-anchor="middle">若 1H 止損過大毀賠率 → 等回調或棄單 ❌</text>`
     ),
-    caption: "判：價格處於 1H 流動性外側；做：退回 1H 等 Pin Bar、吞噬、晨星或夜星收盤確認（止損過大則等回踩或棄單）",
+    caption: "判：價格處於 1H 流動性外側；做：退回 1H 等 Pin Bar、吞噬、晨星或夜星收盤確認（止損過大則等回調或棄單）",
     source: { label: "📺 v7.0_day3 · 23:17", notePath: NOTE_V7_D3 },
   },
   v7_sub_4: {
@@ -1831,7 +1831,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       badgeOk(464, 54, 16) +
       `<text x="480" y="124" fill="#f23645" font-size="18" font-weight="800" text-anchor="end">SL 放掃蕩高點外側</text>` +
       `<text x="530" y="218" fill="#f23645" font-size="17" font-weight="700" text-anchor="end">有效 OB（掃蕩＋BOS）</text>` +
-      `<text x="444" y="314" fill="#089981" font-size="18" font-weight="800">回踩 OB 進場</text>` +
+      `<text x="444" y="314" fill="#089981" font-size="18" font-weight="800">回調 OB 進場</text>` +
       `<text x="542" y="568" fill="#089981" font-size="19" font-weight="800" text-anchor="end">TP：對側流動性</text>` +
       `<text x="875" y="64" fill="#f23645" font-size="30" font-weight="800" text-anchor="middle">未收盤左側接飛刀</text>` +
       badgeNo(1062, 54, 16) +
@@ -1845,7 +1845,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
     imgCode: "LIQ-06",
     title: "外側止損反推入場 ≥ 1:2R",
     svg: wrapSvg16x9(
-      // 雙欄實戰測量：左＝先定外側 SL 與對側 TP 反推出 ≥ 1:2R 入場 ✅ ｜ 右＝入場太深 < 1:1.3R（切激進損/等回踩/放棄）❌
+      // 雙欄實戰測量：左＝先定外側 SL 與對側 TP 反推出 ≥ 1:2R 入場 ✅ ｜ 右＝入場太深 < 1:1.3R（切激進損/等回調/放棄）❌
       `<line x1="600" y1="18" x2="600" y2="657" stroke="#ffffff" stroke-width="3" stroke-opacity="0.75"/>` +
       // 左欄：反推 ≥ 1:2R
       `<line x1="70" y1="146" x2="540" y2="146" stroke="#f23645" stroke-width="2.6"/>` +
@@ -1878,7 +1878,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<text x="875" y="64" fill="#f23645" font-size="30" font-weight="800" text-anchor="middle">空間不足 &lt; 1:1.3R</text>` +
       badgeNo(1062, 54, 16) +
       `<text x="1126" y="400" fill="#f23645" font-size="18" font-weight="800" text-anchor="end">追進太深（SL 距離過大）</text>` +
-      `<text x="900" y="586" fill="#f23645" font-size="19" font-weight="800" text-anchor="middle">切微觀激進損／等深回踩／直接棄單</text>`
+      `<text x="900" y="586" fill="#f23645" font-size="19" font-weight="800" text-anchor="middle">切微觀激進損／等深回調／直接棄單</text>`
     ),
     caption: "判：先定外側安全止損，至對側流動性須 ≥ 1:2R；做：安全損門檻 ≥ 1:1.3R",
     source: { label: "📺 v7.0_day3 · 07:47 / 39:28", notePath: NOTE_V7_D3 },
