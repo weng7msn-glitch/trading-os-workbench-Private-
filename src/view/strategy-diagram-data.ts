@@ -183,7 +183,7 @@ export function resolveDiagramVideoJumps(source?: DiagramSource): VideoJumpTarge
 const TIMESTAMP_TOPICS: Record<string, string> = {
   [`${NOTE_29}#01:09`]: "四分屏定案與移除 EMA20",
   [`${NOTE_29}#02:47`]: "重組新三大招與砍除舊三招",
-  [`${NOTE_29}#06:18`]: "4H/1H 力竭 K 線與 OB 共識",
+  [`${NOTE_29}#06:18`]: "4H/1H 煞車力竭與 OB 高質量共識",
   [`${NOTE_29}#08:49`]: "5M 破結構、3M 抓 OB 與 -0.5R",
   [`${NOTE_29}#12:59`]: "亞盤高低點假突破加分項",
   [`${NOTE_V5_D2}#15:01`]: "5M 入場鐵律與 1:3R 底線",
@@ -604,7 +604,7 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
   },
   rev_4h: {
     imgCode: "REV-04",
-    title: "4H / 1H 力竭表態共識",
+    title: "4H / 1H 煞車力竭（疊加 OB 更佳）",
     svg: wrapSvg16x9(
       `<defs><linearGradient id="rev04-ob-grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#089981" stop-opacity="0.18"/><stop offset="30%" stop-color="#089981" stop-opacity="0.46"/><stop offset="100%" stop-color="#089981" stop-opacity="0.46"/></linearGradient></defs>` +
       `<line x1="600" y1="18" x2="600" y2="657" stroke="#ffffff" stroke-width="3" stroke-opacity="0.75"/>` +
@@ -637,16 +637,16 @@ export const STRATEGY_DIAGRAMS: Record<string, DiagramSpec> = {
       `<line x1="289" y1="322" x2="372" y2="270" stroke="#ffffff" stroke-width="2.5"/><circle cx="289" cy="322" r="6" fill="#ffffff"/>` +
       `<text x="380" y="277" fill="#ffffff" font-size="21" font-weight="700">強吞噬確認</text>` +
       badgeOk(516, 270, 15) +
-      `<text x="900" y="64" fill="#ffffff" font-size="34" font-weight="800" text-anchor="middle">1H EMA50 ＋ 未測 OB</text>` +
+      `<text x="900" y="64" fill="#ffffff" font-size="30" font-weight="800" text-anchor="middle">1H EMA50（踩 OB 質量更高）</text>` +
       `<text x="1146" y="446" fill="#f23645" font-size="20" font-weight="700" text-anchor="end">1H EMA50</text>` +
-      `<text x="1126" y="396" fill="#ffffff" font-size="20" font-weight="700" text-anchor="end">未測 OB</text>` +
+      `<text x="1126" y="396" fill="#ffffff" font-size="20" font-weight="700" text-anchor="end">未測 OB（加分）</text>` +
       `<line x1="982" y1="435" x2="1032" y2="518" stroke="#ffffff" stroke-width="2.5"/><circle cx="982" cy="435" r="6" fill="#ffffff"/>` +
-      `<text x="1040" y="525" fill="#ffffff" font-size="21" font-weight="700">共識反轉點</text>` +
+      `<text x="1040" y="525" fill="#ffffff" font-size="21" font-weight="700">高質量反轉點</text>` +
       badgeOk(1172, 518, 15) +
       badgeNo(738, 609, 15) +
-      `<text x="765" y="616" fill="#f23645" font-size="21" font-weight="700">未見力竭反轉前，不提前掛單</text>`
+      `<text x="765" y="616" fill="#f23645" font-size="21" font-weight="700">未見煞車力竭前，不盲目進場</text>`
     ),
-    caption: "判：4H（1～2 根）與 1H 同步出現長影線或吞噬 K 線且落 EMA50／未測 OB；禁：未見力竭反轉前不提前掛單",
+    caption: "判：4H（1～2 根）與 1H 同步出現長影線或吞噬 K 線即屬高勝率機會（疊加 1H/4H OB 質量更高）；禁：未見煞車力竭前不盲目進場",
     source: { label: "📺 29課・動能回流最新更新 · 06:18", notePath: NOTE_29 },
   },
   rev_5m: {
