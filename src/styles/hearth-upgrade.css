@@ -5050,7 +5050,14 @@ button.tos-video-chip.is-active {
 .tos-replay-shell {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+.tos-replay-pb-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .tos-replay-hdr {
