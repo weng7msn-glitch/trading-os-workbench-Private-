@@ -1389,11 +1389,11 @@ const DEFAULT_STRATEGIES = [
       { key: "sq_obs", tag: "否決", cls: "veto", title: "進場後半～1h 無數據＋大框空間夠？", txt: "進場後 **0.5～1 小時**無大數據（美指等 **09:30** 後；數據將至先減平）；避遠離 8EMA 貼 **4H 200SMA**、雙障礙與銅鉑金；逆大框鎖 OB ≥ {green:1:2R}" },
     ],
     subSetups: [
-      { name: "① 內縮直破昨高低", diagramKey: "sq_sub_1", desc: "昨日高低位內窄幅壓縮後，強動能直接突破（**0721 最高勝算**）", keys: ["動能壓縮-內縮直破", "動能壓縮破位"] },
-      { name: "② 外側二次壓縮", diagramKey: "sq_sub_2", desc: "衝出昨日高低位外側後，形成 **3～5 根**以上壓縮再破位", keys: ["動能壓縮-外側二次"] },
-      { name: "③ 假破回內反轉", diagramKey: "sq_sub_3", desc: "衝破昨高低後強動能跌回內部壓縮，第 1 框碰 **8/21** ＋ 第 2 框貼 **8EMA** 無障可抓 **1:4**", keys: ["動能壓縮-假破反轉"] },
-      { name: "逆大框短打", diagramKey: "sq_sub_4", desc: "第 3/4 時框均線反向，止盈鎖死最近 **OB（≥ 1:2R）**", keys: ["動能壓縮-逆大框短打"] },
-      { name: "純內部震盪", diagramKey: "sq_sub_ban", desc: "全程卡在昨日高低位內未破出，或遠離 8EMA 貼 **4H 200SMA**", keys: [], ban: true, staticKpi: "100% 跳過" },
+      { name: "① 內縮直破昨高低", diagramKey: "sq_sub_1", desc: "看圖：**昨高低內窄箱蓄力後，強動能直接破出** → {green:0721 最高勝算}，收盤於結構掛 Limit 順勢做", keys: ["動能壓縮-內縮直破", "動能壓縮破位"] },
+      { name: "② 外側二次壓縮", diagramKey: "sq_sub_2", desc: "看圖：**衝出昨高低外側後，再擠出 3～5 根窄箱再破** → 等二次破位收盤於結構掛 Limit 跟進", keys: ["動能壓縮-外側二次"] },
+      { name: "③ 假破回內反轉", diagramKey: "sq_sub_3", desc: "看圖：**破昨高低後急拉回內部壓縮**（第 1 框碰 8/21＋第 2 框貼 8EMA 無障）→ 逆勢抓反轉，目標可看 **1:4R**", keys: ["動能壓縮-假破反轉"] },
+      { name: "逆大框短打", diagramKey: "sq_sub_4", desc: "看圖：**第 3/4 時框均線反向** → 只打短線波段，{amber:止盈鎖死最近 OB（≥ 1:2R）}", keys: ["動能壓縮-逆大框短打"] },
+      { name: "純內部震盪", diagramKey: "sq_sub_ban", desc: "看圖：**全程卡在昨高低內沒破出，或遠離 8EMA 貼 4H 200SMA** → {red:100% 跳過不做}", keys: [], ban: true, staticKpi: "100% 跳過" },
     ],
     timeline: [
       { cls: "", diagramKey: "sq_tl_limit", head: "4 倍手數與 0721 掛單", desc: "下 **0.04 / 0.4 / 4 手**等 4 的倍數；0721 等突破 K 收盤於結構掛 Limit，逾 **2 根 K** 或先觸 **1:1.2** → {red:立即撤單}；市價進若收 Pinbar 秒平" },
@@ -1432,11 +1432,11 @@ const DEFAULT_STRATEGIES = [
       { key: "v7_rr", tag: "否決", cls: "veto", title: "外側止損反推入場 ≥ 1:2R？", txt: "結構外側留充足呼吸空間，至對側未測流動性至少 {green:≥ 1:2R}（安全損門檻 **1:1.3R**；過遠則切微觀激進損／等回調／棄單）" },
     ],
     subSetups: [
-      { name: "六大微觀形態", diagramKey: "v7_sub_1", desc: "U 轉 / QM / W 掃 / 頭肩雙掃 / **Allen 最愛 PO3** / 橫盤壓縮（最佳 `38.2%～48%`，**超 50% 必棄**；延遲入場大 K 走遠即棄）", keys: ["流動性（六大形態）", "v7.0 流動性（六大形態）"] },
-      { name: "大實體真破位", diagramKey: "v7_sub_2", desc: "單根強動能大實體衝出邊界收線確認，順破位看下個未測流動性池", keys: ["流動性（真破位）", "v7.0 流動性（真破位）"] },
-      { name: "1H 經典 K 簡化", diagramKey: "v7_sub_3", desc: "看不清 5M 六形態時直退 **1H Pin Bar／吞噬／晨星／夜星**（止損過大毀賠率則等回調或棄單）", keys: ["流動性（1H 經典 K）", "v7.0 流動性（1H 經典 K）", "流動性 SBL / 1H 簡化"] },
-      { name: "高階 EMA 加倉", diagramKey: "v7_sub_4", desc: "僅穩盈個人帳：底倉保本後「壓縮→收盤破位」獨立 **1:2R**，**10/20 交叉全平**", keys: ["流動性（EMA 加倉）", "v7.0 流動性（EMA 加倉）"] },
-      { name: "中軸 / 單看 PDH", diagramKey: "v7_sub_ban", desc: "箱體中軸內耗、只看 PDH/PDL 自製盲點、或被掃超極值原地重進", keys: [], ban: true, staticKpi: "嚴格禁止" },
+      { name: "六大微觀形態", diagramKey: "v7_sub_1", desc: "看圖：**掃蕩邊界後出現 U 轉 / QM / W 掃 / 頭肩雙掃 / PO3 / 橫盤壓縮**（壓縮回調最佳 38.2%～48%）→ 右側進場看對側流動性；{red:回調 > 50% 或大 K 走遠必棄}", keys: ["流動性（六大形態）", "v7.0 流動性（六大形態）"] },
+      { name: "大實體真破位", diagramKey: "v7_sub_2", desc: "看圖：**單根強動能大實體衝出邊界且收線站穩** → 順破位追擊，目標看下個未測流動性池", keys: ["流動性（真破位）", "v7.0 流動性（真破位）"] },
+      { name: "1H 經典 K 簡化", diagramKey: "v7_sub_3", desc: "看圖：**看不清 5M 六形態時，直接看 1H Pin Bar / 吞噬 / 晨星 / 夜星** → 順 1H 收線進場；{amber:止損過大毀賠率則等回調或棄單}", keys: ["流動性（1H 經典 K）", "v7.0 流動性（1H 經典 K）", "流動性 SBL / 1H 簡化"] },
+      { name: "高階 EMA 加倉", diagramKey: "v7_sub_4", desc: "看圖：**僅限穩盈個人帳：底倉推 BE 後，出現「壓縮 → 收盤破位」** → 獨立算 **1:2R** 加倉，{amber:10/20 EMA 交叉全平}", keys: ["流動性（EMA 加倉）", "v7.0 流動性（EMA 加倉）"] },
+      { name: "中軸 / 單看 PDH", diagramKey: "v7_sub_ban", desc: "看圖：**卡在箱體中軸內耗、只看 PDH/PDL、或被掃止損原地重進** → {red:嚴格禁止，立即放棄}", keys: [], ban: true, staticKpi: "嚴格禁止" },
     ],
     timeline: [
       { cls: "", diagramKey: "v7_tl_rr", head: "反推入場＆止損留白", desc: "先定外側止損（留充足呼吸空間防甩尾）與對側流動性目標，反推 {green:≥ 1:2R} 入場；安全損達 **1:1.3R** 不切激進損；被掃不原地重進" },
