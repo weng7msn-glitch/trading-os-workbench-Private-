@@ -603,43 +603,46 @@ export class StrategyReplayModal extends Modal {
 
     const wrap = contentEl.createDiv({ cls: "tos-replay-shell" });
 
-    // 頂部劇本切換列（新第一招 / 新第二招 / 新第三招）
-    const pbBar = wrap.createDiv({ cls: "tos-replay-pb-bar" });
+    // 1. 頂部緊湊整合列（劇本切換膠囊 ＋ 進度／時框膠囊）
+    const topBar = wrap.createDiv({ cls: "tos-replay-hdr-top" });
+    const pbBar = topBar.createDiv({ cls: "tos-replay-pb-bar" });
     this.pbBtns = REPLAY_PLAYBOOKS.map((pb) => {
       const b = pbBar.createEl("button", { cls: "tos-replay-chip", text: pb.tabLabel });
       b.onclick = () => this.selectPlaybook(pb.id);
       return { id: pb.id, el: b };
     });
+    const rightMeta = topBar.createDiv({ cls: "tos-replay-meta-left" });
+    this.badgeEl = rightMeta.createSpan({ cls: "tos-replay-stage-pill" });
+    this.tfTagEl = rightMeta.createSpan({ cls: "tos-replay-tf-pill" });
 
+    // 2. 精煉單行標題＋重點副標
     const hdr = wrap.createDiv({ cls: "tos-replay-hdr" });
-    const hdrTop = hdr.createDiv({ cls: "tos-replay-hdr-top" });
-    const leftMeta = hdrTop.createDiv({ cls: "tos-replay-meta-left" });
-    this.seriesEl = leftMeta.createSpan({ cls: "tos-replay-series" });
-    this.badgeEl = leftMeta.createSpan({ cls: "tos-replay-stage-pill" });
-    this.tfTagEl = hdrTop.createSpan({ cls: "tos-replay-tf-pill" });
-
     this.headlineEl = hdr.createDiv({ cls: "tos-replay-headline" });
     this.subtitleEl = hdr.createDiv({ cls: "tos-replay-sub" });
 
+    // 3. HTML5 Canvas 主舞台（高度自適應視窗，保證一屏免上下捲動）
     const stageWrap = wrap.createDiv({ cls: "tos-replay-canvas-wrap" });
     this.canvasEl = stageWrap.createEl("canvas", { cls: "tos-replay-canvas" });
 
-    this.barCaptionEl = wrap.createDiv({ cls: "tos-replay-bar-caption" });
-
+    // 4. 緊湊底部控制列（整合即時解說條 ＋ 播放／倍速 ＋ 分鏡步驟）
     const ctrl = wrap.createDiv({ cls: "tos-replay-ctrl" });
-    const topCtrl = ctrl.createDiv({ cls: "tos-replay-ctrl-row" });
+    this.barCaptionEl = ctrl.createDiv({ cls: "tos-replay-bar-caption" });
 
+    const topCtrl = ctrl.createDiv({ cls: "tos-replay-ctrl-row" });
     const leftActs = topCtrl.createDiv({ cls: "tos-replay-btn-grp" });
     this.playBtnEl = leftActs.createEl("button", { cls: "tos-replay-btn is-primary" });
     this.playBtnEl.onclick = () => this.togglePlay();
 
-    const replayBtn = leftActs.createEl("button", { cls: "tos-replay-btn", text: "↺ 重播" });
+    const replayBtn = leftActs.createEl("button", { cls: "tos-replay-btn", text: "↺" });
+    replayBtn.title = "重播本段";
     replayBtn.onclick = () => this.restartStage();
 
-    const prevBtn = leftActs.createEl("button", { cls: "tos-replay-btn", text: "← 上步" });
+    const prevBtn = leftActs.createEl("button", { cls: "tos-replay-btn", text: "←" });
+    prevBtn.title = "上一步";
     prevBtn.onclick = () => this.selectStage(Math.max(0, this.state.activeStage - 1), true);
 
-    const nextBtn = leftActs.createEl("button", { cls: "tos-replay-btn", text: "下步 →" });
+    const nextBtn = leftActs.createEl("button", { cls: "tos-replay-btn", text: "→" });
+    nextBtn.title = "下一步";
     nextBtn.onclick = () => {
       const pb = getPlaybook(this.state.playbookId);
       this.selectStage(Math.min(pb.stages.length - 1, this.state.activeStage + 1), true);
@@ -818,7 +821,8 @@ export class StrategyReplayModal extends Modal {
     if (!canvas) return;
     const parent = canvas.parentElement;
     const w = Math.max(300, parent ? parent.clientWidth : 740);
-    const h = Math.max(250, Math.min(390, Math.round(w * 0.50)));
+    const maxByVh = Math.max(200, Math.round((window.innerHeight || 800) * 0.40));
+    const h = Math.max(200, Math.min(315, maxByVh, Math.round(w * 0.44)));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
 
     canvas.width = Math.round(w * dpr);
