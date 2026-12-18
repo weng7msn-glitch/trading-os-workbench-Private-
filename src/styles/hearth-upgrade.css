@@ -5420,12 +5420,16 @@ body.theme-light .tos-stepper-badge {
 }
 
 .tos-stepper-headline {
-  font-size: 17.5px;
-  font-weight: 800;
-  color: var(--text-normal);
-  line-height: 1.38;
+  font-size: 17px;
+  font-weight: 700;
+  color: #e2e8f0;
+  line-height: 1.45;
   padding: 2px 0 2px 10px;
   border-left: 3px solid #38bdf8;
+}
+
+.theme-light .tos-stepper-headline {
+  color: var(--text-normal);
 }
 
 .tos-stepper-chip.is-code {
@@ -5450,44 +5454,99 @@ body.theme-light .tos-stepper-badge {
 .tos-stepper-left {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
 }
 
+/* 對齊策略聖經：左側小標籤 ＋ 圓點條列 ＋ 細分隔線 */
 .tos-stepper-card {
-  padding: 11px 13px;
-  border-radius: 9px;
-  border: 1px solid var(--background-modifier-border);
-  background: var(--background-primary);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  column-gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.tos-stepper-card.is-watch {
-  border-left: 3px solid #22c55e;
+.tos-stepper-card:last-child {
+  border-bottom: none;
 }
 
-.tos-stepper-card.is-action {
-  border-left: 3px solid #38bdf8;
+.theme-light .tos-stepper-card {
+  border-bottom-color: var(--background-modifier-border);
 }
 
-.tos-stepper-card.is-veto {
-  border-left: 3px solid #ef4444;
+.tos-stepper-tag {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  margin-top: 1px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.1);
+  color: #7dd3fc;
 }
 
-.tos-stepper-card-t {
-  font-size: 14px;
-  font-weight: 800;
-  margin-bottom: 6px;
-  color: var(--text-normal);
+.tos-stepper-card.is-watch .tos-stepper-tag {
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.1);
+  color: #86efac;
+}
+
+.tos-stepper-card.is-veto .tos-stepper-tag {
+  border-color: rgba(244, 63, 94, 0.5);
+  background: rgba(244, 63, 94, 0.1);
+  color: #fb7185;
+}
+
+.theme-light .tos-stepper-tag {
+  color: #0369a1;
+}
+
+.theme-light .tos-stepper-card.is-watch .tos-stepper-tag {
+  color: #15803d;
+}
+
+.theme-light .tos-stepper-card.is-veto .tos-stepper-tag {
+  color: #be123c;
 }
 
 .tos-stepper-list {
-  margin: 0;
-  padding-left: 18px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13.8px;
+  min-width: 0;
+}
+
+.tos-stepper-li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.tos-stepper-dot {
+  color: #64748b;
+  flex: 0 0 auto;
+}
+
+.tos-stepper-txt {
+  font-size: var(--tos-fs-body);
   line-height: 1.6;
+  color: #94a3b8;
+  text-wrap: pretty;
+}
+
+.theme-light .tos-stepper-txt {
   color: var(--text-normal);
+}
+
+.tos-stepper-red {
+  color: #fb7185;
+  font-weight: 700;
+}
+
+.theme-light .tos-stepper-red {
+  color: #be123c;
 }
 
 .tos-stepper-right {

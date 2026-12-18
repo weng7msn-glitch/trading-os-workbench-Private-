@@ -3,6 +3,7 @@ import {
   DiagramZoomModal,
   VideoJumpModal,
   buildTrackDiagramSeries,
+  highlightPlainTextNodes,
   resolveAutoImagePath,
   resolveAutoSvgContent,
   resolveDiagramNotes,
@@ -27,6 +28,21 @@ interface StepperState {
 }
 
 const STORAGE_KEY = "tos-stepper-alltracks-v1";
+
+// 否決結論詞自動標紅（對齊策略聖經「→ 已碰昨高低直接放棄」寫法）
+const VETO_RE = /(直接放棄|放棄該單|直接跳過|100% 跳過|無條件跳過|永久淘汰|已淘汰|嚴禁|絕不|不得使用|不得進場)/g;
+
+function appendVetoText(parent: HTMLElement, text: string): void {
+  let last = 0;
+  let m: RegExpExecArray | null;
+  VETO_RE.lastIndex = 0;
+  while ((m = VETO_RE.exec(text)) !== null) {
+    if (m.index > last) parent.appendText(text.slice(last, m.index));
+    parent.createSpan({ cls: "tos-stepper-red", text: m[0] });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parent.appendText(text.slice(last));
+}
 
 function loadSavedState(): StepperState {
   try {
@@ -226,14 +242,18 @@ export class StrategyReplayModal extends Modal {
   private renderCheckGroup(
     parent: HTMLElement,
     cls: string,
-    title: string,
+    tag: string,
     items: string[]
   ): void {
     const box = parent.createDiv({ cls: `tos-stepper-card ${cls}` });
-    box.createDiv({ cls: "tos-stepper-card-t", text: title });
-    const ul = box.createEl("ul", { cls: "tos-stepper-list" });
+    box.createSpan({ cls: "tos-stepper-tag", text: tag });
+    const ul = box.createDiv({ cls: "tos-stepper-list" });
     for (const line of items) {
-      ul.createEl("li", { text: line });
+      const row = ul.createDiv({ cls: "tos-stepper-li" });
+      row.createSpan({ cls: "tos-stepper-dot", text: "·" });
+      const txt = row.createSpan({ cls: "tos-stepper-txt" });
+      appendVetoText(txt, line);
+      highlightPlainTextNodes(txt);
     }
   }
 
@@ -269,15 +289,17 @@ export class StrategyReplayModal extends Modal {
     });
 
     // 第 3 行：本步重點（摘要收進滑過提示）
-    const headline = shell.createDiv({ cls: "tos-stepper-headline", text: stage.headline });
+    const headline = shell.createDiv({ cls: "tos-stepper-headline" });
+    headline.appendText(stage.headline);
+    highlightPlainTextNodes(headline);
     headline.title = stage.summary;
 
     // Main 2-column content: Checklist (left) + Verified SVG Diagram (right)
     const main = shell.createDiv({ cls: "tos-stepper-main" });
     const leftCol = main.createDiv({ cls: "tos-stepper-left" });
-    this.renderCheckGroup(leftCol, "is-watch", "🟢 看圖條件", stage.watch);
-    this.renderCheckGroup(leftCol, "is-action", "⚡ 執行動作", stage.action);
-    this.renderCheckGroup(leftCol, "is-veto", "🔴 否決紅線", stage.veto);
+    this.renderCheckGroup(leftCol, "is-watch", "看圖", stage.watch);
+    this.renderCheckGroup(leftCol, "is-action", "執行", stage.action);
+    this.renderCheckGroup(leftCol, "is-veto", "否決", stage.veto);
 
     const rightCol = main.createDiv({ cls: "tos-stepper-right" });
     this.renderDiagramBox(rightCol, stage);
