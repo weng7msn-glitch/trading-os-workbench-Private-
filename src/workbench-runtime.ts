@@ -29,6 +29,7 @@ import { renderCommandBar } from "./view/command-bar";
 import { renderPlaybookSpotlightCard } from "./view/playbook-card";
 import { createBoardHost } from "./view/layout-host";
 import { countCoveredDiagrams, highlightPlainTextNodes, renderDiagramDrawer, resolveDiagramSpec } from "./view/strategy-diagrams";
+import { StrategyReplayModal } from "./view/strategy-replay-canvas";
 import { renderCustomModuleCard } from "./view/custom-modules";
 import { ModulePickerModal, CustomModuleEditorModal } from "./modals/module-picker";
 import { UnifiedEditorModal } from "./modals/unified-editor";
@@ -4911,6 +4912,15 @@ class TradingOSView extends ItemView {
         this.render(false);
       };
     }
+    const replayBtn = topToolbar.createEl("button", {
+      cls: "tos-filter-pill tos-replay-launch-btn",
+      text: "🎬 動態演練",
+      title: "開啟動能回流・新第一招 HTML5 Canvas 逐步動態回放教學",
+    });
+    replayBtn.onclick = (ev) => {
+      ev.stopPropagation();
+      new StrategyReplayModal(this.app).open();
+    };
     topToolbar.createSpan({
       cls: "tos-diag-cov-pill",
       text: `🖼 圖庫 ${cov.covered}/${cov.total}`,

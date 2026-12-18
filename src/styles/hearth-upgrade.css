@@ -5026,3 +5026,199 @@ button.tos-video-chip.is-active {
     min-height: 40px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   15. HTML5 Canvas 互動策略演練播放器 (StrategyReplayModal)
+   -------------------------------------------------------------------------- */
+.tos-replay-launch-btn {
+  border-color: color-mix(in srgb, #38bdf8 48%, transparent) !important;
+  background: color-mix(in srgb, #38bdf8 12%, transparent) !important;
+  color: #7dd3fc !important;
+  font-weight: 700;
+}
+
+.tos-replay-launch-btn:hover {
+  border-color: #38bdf8 !important;
+  background: color-mix(in srgb, #38bdf8 22%, transparent) !important;
+}
+
+.modal.tos-replay-modal {
+  width: min(880px, 94vw);
+  max-width: 94vw;
+}
+
+.tos-replay-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tos-replay-hdr {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tos-replay-hdr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tos-replay-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+
+body.theme-light .tos-replay-title {
+  color: var(--text-normal);
+}
+
+.tos-replay-stage-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+.tos-replay-sub {
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+body.theme-light .tos-replay-sub {
+  color: var(--text-muted);
+}
+
+.tos-replay-canvas-wrap {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 90%, transparent);
+  background: #0e131b;
+}
+
+.tos-replay-canvas {
+  display: block;
+  width: 100%;
+}
+
+.tos-replay-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 680px) {
+  .tos-replay-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tos-replay-stat {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 80%, transparent);
+  background: color-mix(in srgb, var(--background-secondary) 72%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tos-replay-stat.is-lit.is-sl {
+  border-color: rgba(242, 54, 69, 0.55);
+  background: rgba(242, 54, 69, 0.08);
+}
+
+.tos-replay-stat.is-lit.is-entry {
+  border-color: rgba(226, 232, 240, 0.45);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.tos-replay-stat.is-lit.is-be {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.tos-replay-stat.is-lit.is-tp {
+  border-color: rgba(8, 153, 129, 0.6);
+  background: rgba(8, 153, 129, 0.1);
+}
+
+.tos-replay-stat-k {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.tos-replay-stat-v {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+body.theme-light .tos-replay-stat-v {
+  color: var(--text-normal);
+}
+
+.tos-replay-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--background-modifier-border) 80%, transparent);
+  background: color-mix(in srgb, var(--background-secondary) 60%, transparent);
+}
+
+.tos-replay-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tos-replay-btn-grp,
+.tos-replay-stage-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tos-replay-btn,
+.tos-replay-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tos-replay-btn.is-primary {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+}
+
+.tos-replay-chip.is-active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
