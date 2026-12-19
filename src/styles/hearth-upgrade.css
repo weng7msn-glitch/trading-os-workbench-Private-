@@ -5790,3 +5790,17 @@ body.theme-light .tos-stepper-vis-edit-title {
   color: #fb7185;
   border-color: rgba(244, 63, 94, 0.4);
 }
+
+.tos-stepper-vis-hint {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #fbbf24;
+}
+
+.tos-stepper-vis-hint.is-wide {
+  grid-column: 1 / -1;
+}
+
+body.theme-light .tos-stepper-vis-hint {
+  color: #b45309;
+}

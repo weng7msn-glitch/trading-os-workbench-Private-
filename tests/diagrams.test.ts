@@ -9,7 +9,7 @@ import {
   resolveDiagramVideoJumps,
   sanitizeCaptionForCustomImage,
 } from "../src/view/strategy-diagram-data";
-import { STEPPER_PLAYBOOKS } from "../src/view/strategy-stepper-data";
+import { STEPPER_EXTRA_DIAGRAMS, STEPPER_PLAYBOOKS } from "../src/view/strategy-stepper-data";
 
 describe("view/strategy-diagrams — 圖說結構、時間戳與自動覆蓋守護", () => {
   it("所有內建圖說皆具備 imgCode、大字簡標 SVG、圖說與真實出處時間戳", () => {
@@ -96,10 +96,12 @@ describe("view/strategy-diagrams — 圖說結構、時間戳與自動覆蓋守�
       for (const st of pb.stages) {
         expect(st.diagrams.length, `${pb.id}/${st.id} 不可沒有圖解`).toBeGreaterThan(0);
         for (const ref of st.diagrams) {
-          referenced.add(ref.id);
-          const spec = resolveDiagramSpec({ diagramKey: ref.id });
-          expect(spec, `${pb.id}/${st.id} 找不到圖解 ${ref.id}`).not.toBeNull();
-          expect(spec!.svg, `${ref.id} 缺少 SVG 內容`).toContain("<svg");
+          const extra = STEPPER_EXTRA_DIAGRAMS[ref.id];
+          const realKey = extra ? extra.fallback : ref.id;
+          referenced.add(realKey);
+          const spec = resolveDiagramSpec({ diagramKey: realKey });
+          expect(spec, `${pb.id}/${st.id} 找不到圖解 ${ref.id}（暫代 ${realKey}）`).not.toBeNull();
+          expect(spec!.svg, `${realKey} 缺少 SVG 內容`).toContain("<svg");
         }
       }
     }

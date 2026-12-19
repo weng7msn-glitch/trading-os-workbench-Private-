@@ -5,6 +5,8 @@ export interface StepperDiagramRef {
 
 export interface StepperStage {
   id: string;
+  /** 同一軌多招共用（編輯覆寫改存到 `<commonKey>::<stageId>`） */
+  common?: boolean;
   pill: string;
   tfTag: string;
   headline: string;
@@ -17,12 +19,69 @@ export interface StepperStage {
 
 export interface StepperPlaybook {
   id: string;
+  /** 共用步驟的覆寫鍵前綴，例如 rev_common */
+  commonKey?: string;
   trackId: "reversion" | "squeeze" | "liquidity";
   trackLabel: string;
   tabLabel: string;
   badge: string;
   stages: StepperStage[];
 }
+
+/**
+ * 實戰拆解專用「新圖」。圖檔由主人自行生成後，放入以下任一路徑即自動顯示（檔名 = 下方 key）：
+ *   <Vault>/02_實戰練功與交易帳本/4_A+圖庫_PB/策略圖解/<key>.svg 或 .png/.jpg/.webp
+ * 尚未放入時，改用 fallback 指定的既有內建圖暫代，不會出現空白。
+ * 之後要改標題、說明或暫代圖，直接改這裡。
+ */
+export interface StepperExtraDiagram {
+  title: string;
+  caption: string;
+  fallback: string;
+}
+
+export const STEPPER_EXTRA_DIAGRAMS: Record<string, StepperExtraDiagram> = {
+  rev_1d_bias: {
+    title: "日線偏向與結構",
+    caption: "判：前根已收盤日 K 收極端前 1/3，推離紅 EMA50；做：確認日線偏向與結構再往下看",
+    fallback: "rev_d1",
+  },
+  rev_1d_rr: {
+    title: "以終為始與空間",
+    caption: "判：先量前方障礙與空間，預留 ≥ 1:3R 才值得往小時框找進場",
+    fallback: "rev_5m",
+  },
+  rev_5m_entry: {
+    title: "5M 破位進場鐵律",
+    caption: "做：5M 碴結構（BOS）後，回調未測 OB（可切 3M）或 OTE 61.8%～79% 掛限價",
+    fallback: "rev_5m",
+  },
+  rev_5m_bonus: {
+    title: "高勝率加分濾網",
+    caption: "判：先見 4H/1H 長影線或吞噬；有亞盤假突破為高勝率加分，無仍常規做",
+    fallback: "rev_tl_entry",
+  },
+  rev_5m_risk: {
+    title: "0.5R 砍半與防禦",
+    caption: "做：達 0.8~1.0R 拉近止損砍半至 -0.5R（倉位不變）；禁：動能回流嚴禁過早部分平倉",
+    fallback: "rev_tl_be",
+  },
+  rev_5m_trail: {
+    title: "移動止損最大化",
+    caption: "做：首個 Pivot 推平價保護（BE），再沿 1H EMA50 後方移損，不設固定止盈天花板",
+    fallback: "rev_tl_trail",
+  },
+  sq_5m_main: {
+    title: "5M 起步由下而上",
+    caption: "做：5M 找 15～100 根窄箱 → 15M/1H 驗 8/21 EMA 順排貼 8EMA → 4H/1D 定止盈與障礙",
+    fallback: "sq_tf_5m",
+  },
+  sq_mgmt: {
+    title: "1.2R 減倉與四階鎖利",
+    caption: "做：觸 +1.2R 先平 25% 並移損鎖 +0.3R；4R 斐波鎖 75%，大起飛改跟 M15 EMA21",
+    fallback: "sq_tl_be",
+  },
+};
 
 function buildReversionStages(
   setupId: "rev_sub_1" | "rev_sub_2" | "rev_sub_3",
@@ -83,11 +142,15 @@ function buildReversionStages(
     },
     {
       id: "1d",
+      common: true,
       pill: "1D 定勢",
       tfTag: "1D",
       headline: "1D 定勢：純強動能 K 收極端前 1/3，前方淨空間充足",
       summary: "視覺三分法確認日線單邊動能推離紅 EMA50，且前方無緊貼障礙阻擋。",
-      diagrams: [{ id: "rev_d1", label: "REV-02 1D 動能" }],
+      diagrams: [
+        { id: "rev_1d_bias", label: "REV-01 日線偏向與結構" },
+        { id: "rev_1d_rr", label: "REV-02 以終為始與空間" },
+      ],
       watch: [
         "基準 K 線實體飽滿，收盤落在極端前 1/3",
         "價格回調時，未曾觸及昨日高點（多）／低點（空）",
@@ -141,20 +204,25 @@ function buildReversionStages(
     },
     {
       id: "5m",
+      common: true,
       pill: "5M 進場",
       tfTag: "5M / 3M",
       headline: "5M 進場：等 BOS 破壞結構，回調未測 OB（可切 3M）／OTE ≥ 1:3R",
       summary: "只在右側 BOS 確認後掛限價單於未測 OB 或 OTE 61.8%–79%，確保止損小、目標達 1:3R。",
       diagrams: [
-        { id: "rev_5m", label: "REV-05 5M BOS" },
-        { id: "rev_tl_entry", label: "REV-10 進場執行" },
+        { id: "rev_5m_entry", label: "REV-05 5M 破位進場鐵律" },
+        { id: "rev_5m_bonus", label: "REV-06 高勝率加分濾網" },
+        { id: "rev_5m_risk", label: "REV-07 0.5R 砍半與防禦" },
+        { id: "rev_5m_trail", label: "REV-08 移動止損最大化" },
       ],
       watch: [
         "5M 出現明確反方向 BOS 結構破壞",
         "回調區間保留乾淨未測 OB（必要時切 3M 精準化）與 OTE 61.8%–79%",
+        "加分項：先見 4H/1H 長影線或吞噬，有亞盤假突破為高勝率加分，無仍常規做",
       ],
       action: [
         "於 OB 邊緣或 OTE 掛 Limit 單，止損置於結構極端外側（-1R）",
+        "進場後：+0.8~1.0R 砍半至 -0.5R，首個 Pivot 推 BE，沿 1H EMA50 移損（詳見「在途風控」）",
       ],
       veto: [
         "未出 BOS 前搶先市價追進，或 1:3R 目標撞上大結構障礙",
@@ -193,8 +261,9 @@ export const STEPPER_PLAYBOOKS: StepperPlaybook[] = [
   {
     id: "rev_new1",
     trackId: "reversion",
+    commonKey: "rev_common",
     trackLabel: "🌊 軌 A｜動能回流",
-    tabLabel: "🌊 新第 1 招｜雙時框共振",
+    tabLabel: "🌊動能回流.1｜雙時框共振",
     badge: "勝率最高",
     stages: buildReversionStages(
       "rev_sub_1",
@@ -208,8 +277,9 @@ export const STEPPER_PLAYBOOKS: StepperPlaybook[] = [
   {
     id: "rev_new2",
     trackId: "reversion",
+    commonKey: "rev_common",
     trackLabel: "🌊 軌 A｜動能回流",
-    tabLabel: "🌊 新第 2 招｜順勢側未碰線",
+    tabLabel: "🌊動能回流.2｜順勢側未碰線",
     badge: "強勢高質",
     stages: buildReversionStages(
       "rev_sub_2",
@@ -223,8 +293,9 @@ export const STEPPER_PLAYBOOKS: StepperPlaybook[] = [
   {
     id: "rev_new3",
     trackId: "reversion",
+    commonKey: "rev_common",
     trackLabel: "🌊 軌 A｜動能回流",
-    tabLabel: "🌊 新第 3 招｜單時框反側",
+    tabLabel: "🌊動能回流.3｜單時框反側",
     badge: "嚴控空間",
     stages: buildReversionStages(
       "rev_sub_3",
@@ -243,7 +314,7 @@ export const STEPPER_PLAYBOOKS: StepperPlaybook[] = [
     id: "sq_main",
     trackId: "squeeze",
     trackLabel: "⚡ 軌 B｜壓縮破位",
-    tabLabel: "⚡ 壓縮破位",
+    tabLabel: "⚡動能壓縮破位",
     badge: "1:4 斐波鎖利",
     stages: [
       {
@@ -291,6 +362,28 @@ export const STEPPER_PLAYBOOKS: StepperPlaybook[] = [
         ],
         veto: [
           "找不到明確歸屬路徑就憑感覺追突破",
+        ],
+      },
+      {
+        id: "5m",
+        pill: "5M 起步",
+        tfTag: "5M 起步",
+        headline: "5M 起步：由下而上找窄箱，+1.2R 減倉後依 4R 斐波鎖利",
+        summary: "5M 找窄箱、大框驗證再定障礙；觸 +1.2R 先減倉。",
+        diagrams: [
+          { id: "sq_5m_main", label: "BRK-01 5M 起步由下而上" },
+          { id: "sq_mgmt", label: "BRK-02 1.2R 減倉與四階鎖利" },
+        ],
+        watch: [
+          "5M 找 15～100 根窄箱，15M/1H 驗 8/21 EMA 順排且貼 8EMA",
+          "4H/1D 確認止盈空間與前方障礙",
+        ],
+        action: [
+          "觸 +1.2R 先平 25% 並移損鎖 +0.3R",
+          "4R 斐波鎖 75%，大起飛改跟 M15 EMA21",
+        ],
+        veto: [
+          "5M 短線嚴禁過夜；98% 人禁用 1M，必與動能回流獨立帳戶",
         ],
       },
       {
