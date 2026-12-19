@@ -5717,3 +5717,76 @@ body.theme-light .tos-stepper-chip.is-active {
     grid-template-columns: 1fr;
   }
 }
+
+/* 全完整編輯模式（標題／步驟／圖解順序與圖庫新增） */
+.tos-stepper-edit-meta {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  gap: 8px;
+}
+
+.tos-stepper-edit-meta .is-wide {
+  grid-column: 1 / -1;
+}
+
+.tos-stepper-vis-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  background: color-mix(in srgb, var(--background-primary) 75%, transparent);
+}
+
+.tos-stepper-vis-edit-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+body.theme-light .tos-stepper-vis-edit-title {
+  color: #0369a1;
+}
+
+.tos-stepper-vis-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tos-stepper-vis-edit-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.tos-stepper-edit-input.is-compact {
+  padding: 4px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.tos-stepper-vis-add-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.tos-stepper-edit-select {
+  width: 100%;
+  min-width: 0;
+  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 12.5px;
+  padding: 5px 8px;
+}
+
+.tos-stepper-edit-btn.is-danger {
+  color: #fb7185;
+  border-color: rgba(244, 63, 94, 0.4);
+}

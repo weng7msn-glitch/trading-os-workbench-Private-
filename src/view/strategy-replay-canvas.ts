@@ -1,6 +1,7 @@
 import { Modal, Notice } from "obsidian";
 import {
   DiagramZoomModal,
+  STRATEGY_DIAGRAMS,
   VideoJumpModal,
   buildTrackDiagramSeries,
   highlightPlainTextNodes,
@@ -14,6 +15,7 @@ import {
 } from "./strategy-diagrams";
 import {
   STEPPER_PLAYBOOKS,
+  type StepperDiagramRef,
   type StepperPlaybook,
   type StepperStage,
 } from "./strategy-stepper-data";
@@ -28,10 +30,12 @@ interface StepperState {
 }
 
 interface StageOverride {
+  pill?: string;
   headline?: string;
   watch?: string[];
   action?: string[];
   veto?: string[];
+  diagrams?: StepperDiagramRef[];
 }
 
 const STORAGE_KEY = "tos-stepper-alltracks-v1";
@@ -100,6 +104,12 @@ function saveOverrides(map: Record<string, StageOverride>): void {
   }
 }
 
+function getSortedCatalogDiagrams(): Array<{ key: string; spec: DiagramSpec }> {
+  return Object.entries(STRATEGY_DIAGRAMS)
+    .map(([key, spec]) => ({ key, spec }))
+    .sort((a, b) => String(a.spec.imgCode || a.key).localeCompare(String(b.spec.imgCode || b.key)));
+}
+
 export class StrategyReplayModal extends Modal {
   private state: StepperState;
   private options: StepperModalOptions;
@@ -128,26 +138,39 @@ export class StrategyReplayModal extends Modal {
     return `${pbId}::${stageId}`;
   }
 
-  private getEffectiveStage(): StepperStage {
-    const pb = this.getPlaybook();
-    const base = this.getRawStage();
-    const ov = this.overrides[this.overrideKey(pb.id, base.id)];
+  private getTabLabel(pb: StepperPlaybook): string {
+    const ov = this.overrides[`pbTab::${pb.id}`] as any;
+    return typeof ov?.headline === "string" && ov.headline.trim() ? ov.headline : pb.tabLabel;
+  }
+
+  private setTabLabel(pbId: string, val: string): void {
+    const key = `pbTab::${pbId}`;
+    this.overrides[key] = { headline: val };
+    saveOverrides(this.overrides);
+  }
+
+  private getEffectiveStage(rawStage?: StepperStage, pbId?: string): StepperStage {
+    const pb = pbId || this.getPlaybook().id;
+    const base = rawStage || this.getRawStage();
+    const ov = this.overrides[this.overrideKey(pb, base.id)];
     if (!ov) return base;
     return {
       ...base,
+      pill: typeof ov.pill === "string" && ov.pill.trim() ? ov.pill : base.pill,
       headline: typeof ov.headline === "string" && ov.headline.trim() ? ov.headline : base.headline,
       watch: Array.isArray(ov.watch) ? ov.watch : base.watch,
       action: Array.isArray(ov.action) ? ov.action : base.action,
       veto: Array.isArray(ov.veto) ? ov.veto : base.veto,
+      diagrams: Array.isArray(ov.diagrams) ? ov.diagrams : base.diagrams,
     };
   }
 
-  private updateStageOverride(field: keyof StageOverride, val: string | string[]): void {
+  private updateStageOverride<K extends keyof StageOverride>(field: K, val: StageOverride[K]): void {
     const pb = this.getPlaybook();
     const base = this.getRawStage();
     const key = this.overrideKey(pb.id, base.id);
     const cur = { ...(this.overrides[key] || {}) };
-    (cur as any)[field] = val;
+    cur[field] = val;
     this.overrides[key] = cur;
     saveOverrides(this.overrides);
   }
@@ -156,11 +179,33 @@ export class StrategyReplayModal extends Modal {
     const pb = this.getPlaybook();
     const base = this.getRawStage();
     const key = this.overrideKey(pb.id, base.id);
+    let changed = false;
     if (this.overrides[key]) {
       delete this.overrides[key];
+      changed = true;
+    }
+    const tabKey = `pbTab::${pb.id}`;
+    if (this.overrides[tabKey]) {
+      delete this.overrides[tabKey];
+      changed = true;
+    }
+    if (changed) {
       saveOverrides(this.overrides);
-      new Notice("已還原此步驟預設內容");
+      this.activeDiagramIdx = 0;
+      new Notice("已還原此步驟與招式預設內容");
       this.render();
+    }
+  }
+
+  private exportOverrides(): void {
+    const json = JSON.stringify(this.overrides, null, 2);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(json).then(
+        () => new Notice("已複製目前自訂設定 JSON 到剪貼簿"),
+        () => new Notice("複製失敗，請檢查瀏覽器權限")
+      );
+    } else {
+      new Notice("剪貼簿不可用");
     }
   }
 
@@ -202,8 +247,97 @@ export class StrategyReplayModal extends Modal {
     this.render();
   }
 
+  private renderDiagramEditor(container: HTMLElement, stage: StepperStage): void {
+    const editor = container.createDiv({ cls: "tos-stepper-vis-edit" });
+    editor.createDiv({ cls: "tos-stepper-vis-edit-title", text: "🖼️ 圖解對應與順序編輯（排第 1 張為主圖）" });
+
+    const list = editor.createDiv({ cls: "tos-stepper-vis-edit-list" });
+    const refs = stage.diagrams.map((d) => ({ ...d }));
+
+    if (refs.length === 0) {
+      list.createDiv({ cls: "tos-diag-placeholder", text: "尚未設定任何圖解，請從下方加入" });
+    }
+
+    refs.forEach((r, idx) => {
+      const row = list.createDiv({ cls: "tos-stepper-vis-edit-row" });
+      const spec = resolveDiagramSpec({ diagramKey: r.id });
+      row.createSpan({ cls: "tos-diag-code-pill", text: spec?.imgCode || r.id });
+
+      const lblInp = row.createEl("input", {
+        cls: "tos-stepper-edit-input is-compact",
+        type: "text",
+      });
+      lblInp.value = r.label;
+      lblInp.placeholder = "按鈕顯示標籤";
+      lblInp.oninput = () => {
+        refs[idx].label = lblInp.value;
+        this.updateStageOverride("diagrams", refs);
+      };
+
+      const upBtn = row.createEl("button", { cls: "tos-stepper-edit-btn", text: "↑", title: "上移" });
+      upBtn.disabled = idx === 0;
+      upBtn.onclick = () => {
+        const next = [...refs];
+        [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+        this.updateStageOverride("diagrams", next);
+        this.activeDiagramIdx = idx - 1;
+        this.render();
+      };
+
+      const dnBtn = row.createEl("button", { cls: "tos-stepper-edit-btn", text: "↓", title: "下移" });
+      dnBtn.disabled = idx === refs.length - 1;
+      dnBtn.onclick = () => {
+        const next = [...refs];
+        [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+        this.updateStageOverride("diagrams", next);
+        this.activeDiagramIdx = idx + 1;
+        this.render();
+      };
+
+      const delBtn = row.createEl("button", { cls: "tos-stepper-edit-btn is-danger", text: "✕", title: "移除此圖" });
+      delBtn.onclick = () => {
+        const next = refs.filter((_, j) => j !== idx);
+        this.updateStageOverride("diagrams", next);
+        this.activeDiagramIdx = Math.max(0, Math.min(this.activeDiagramIdx, next.length - 1));
+        this.render();
+      };
+    });
+
+    const addRow = editor.createDiv({ cls: "tos-stepper-vis-add-row" });
+    const sel = addRow.createEl("select", { cls: "tos-stepper-edit-select" });
+    const catalog = getSortedCatalogDiagrams();
+    for (const item of catalog) {
+      const opt = sel.createEl("option", {
+        value: item.key,
+        text: `${item.spec.imgCode}｜${item.spec.title}`,
+      });
+      if (item.spec.imgCode === "REV-01") opt.selected = false;
+    }
+
+    const addBtn = addRow.createEl("button", { cls: "tos-stepper-edit-btn is-active", text: "＋ 加入此圖" });
+    addBtn.onclick = () => {
+      const chosenKey = sel.value;
+      const spec = resolveDiagramSpec({ diagramKey: chosenKey });
+      if (!spec) return;
+      const next = [...refs, { id: chosenKey, label: `${spec.imgCode} ${spec.title.split("｜")[0]}` }];
+      this.updateStageOverride("diagrams", next);
+      this.activeDiagramIdx = next.length - 1;
+      this.render();
+    };
+  }
+
   private renderDiagramBox(container: HTMLElement, stage: StepperStage): void {
     const refs = stage.diagrams;
+    if (this.editMode) {
+      this.renderDiagramEditor(container, stage);
+    }
+
+    if (refs.length === 0) {
+      const body = container.createDiv({ cls: "tos-stepper-vis-body" });
+      body.createDiv({ cls: "tos-diag-placeholder", text: "無圖解（請於上方加入圖解）" });
+      return;
+    }
+
     const safeIdx = Math.max(0, Math.min(refs.length - 1, this.activeDiagramIdx));
     const currentRef = refs[safeIdx];
     const item = { diagramKey: currentRef.id };
@@ -358,60 +492,80 @@ export class StrategyReplayModal extends Modal {
 
     const pb = this.getPlaybook();
     const stage = this.getEffectiveStage();
-    const hasOverride = Boolean(this.overrides[this.overrideKey(pb.id, stage.id)]);
+    const hasOverride =
+      Boolean(this.overrides[this.overrideKey(pb.id, stage.id)]) ||
+      Boolean(this.overrides[`pbTab::${pb.id}`]);
 
     const shell = contentEl.createDiv({ cls: "tos-stepper-shell" });
 
-    // 第 1 行：簡潔招式分頁 + 右側編輯按鈕
+    // 第 1 行：簡潔招式分頁 + 右側完整編輯工具列
     const topBar = shell.createDiv({ cls: "tos-stepper-top" });
     const tabs = topBar.createDiv({ cls: "tos-stepper-tabs" });
     for (const item of STEPPER_PLAYBOOKS) {
       const btn = tabs.createEl("button", {
         cls: `tos-stepper-tab ${item.id === pb.id ? "is-active" : ""}`,
-        text: item.tabLabel,
+        text: this.getTabLabel(item),
       });
       btn.onclick = () => this.switchPlaybook(item.id);
     }
 
     const editGrp = topBar.createDiv({ cls: "tos-stepper-edit-grp" });
-    if (this.editMode && hasOverride) {
-      const resetBtn = editGrp.createEl("button", {
+    if (this.editMode) {
+      const expBtn = editGrp.createEl("button", {
         cls: "tos-stepper-edit-btn",
-        text: "↺ 還原",
-        title: "還原此步驟為預設文字",
+        text: "📋 匯出",
+        title: "複製所有自訂設定 JSON 到剪貼簿",
       });
-      resetBtn.onclick = () => this.resetCurrentStageOverride();
+      expBtn.onclick = () => this.exportOverrides();
+      if (hasOverride) {
+        const resetBtn = editGrp.createEl("button", {
+          cls: "tos-stepper-edit-btn",
+          text: "↺ 還原",
+          title: "還原此步驟與招式名稱為預設值",
+        });
+        resetBtn.onclick = () => this.resetCurrentStageOverride();
+      }
     }
     const editBtn = editGrp.createEl("button", {
       cls: `tos-stepper-edit-btn ${this.editMode ? "is-active" : ""}`,
       text: this.editMode ? "✓ 完成" : "✏️ 編輯",
-      title: this.editMode ? "結束編輯並套用" : "進入編輯模式修改本步驟文字",
+      title: this.editMode ? "結束編輯並套用" : "進入全完整編輯模式（可修改招式名、步驟名、文字與圖解順序）",
     });
     editBtn.onclick = () => {
       this.editMode = !this.editMode;
       this.render();
     };
 
-    // 第 2 行：簡潔步驟軌跡條（序號 + 名稱 + 底線指示）
+    // 第 2 行：簡潔步驟軌跡條
     const navBar = shell.createDiv({ cls: "tos-stepper-nav" });
     const steps = navBar.createDiv({ cls: "tos-stepper-steps" });
     pb.stages.forEach((st, idx) => {
+      const eff = this.getEffectiveStage(st, pb.id);
       const stepBtn = steps.createEl("button", {
         cls: `tos-stepper-step ${idx === this.state.activeStage ? "is-active" : ""}`,
       });
       stepBtn.createSpan({ cls: "tos-stepper-step-num", text: String(idx + 1) });
-      stepBtn.createSpan({ text: st.pill });
+      stepBtn.createSpan({ text: eff.pill });
       stepBtn.onclick = () => this.switchStage(idx);
     });
 
-    // 第 3 行：本步重點（編輯模式可改寫標題）
+    // 第 3 行：標題與名稱編輯（編輯模式）或重點標題（檢視模式）
     if (this.editMode) {
-      const inp = shell.createEl("input", {
-        cls: "tos-stepper-edit-input",
-        type: "text",
-      });
-      inp.value = stage.headline;
-      inp.oninput = () => this.updateStageOverride("headline", inp.value);
+      const metaEdit = shell.createDiv({ cls: "tos-stepper-edit-meta" });
+      const pbInp = metaEdit.createEl("input", { cls: "tos-stepper-edit-input", type: "text" });
+      pbInp.value = this.getTabLabel(pb);
+      pbInp.placeholder = "招式分頁名稱";
+      pbInp.oninput = () => this.setTabLabel(pb.id, pbInp.value);
+
+      const pillInp = metaEdit.createEl("input", { cls: "tos-stepper-edit-input", type: "text" });
+      pillInp.value = stage.pill;
+      pillInp.placeholder = "步驟名稱";
+      pillInp.oninput = () => this.updateStageOverride("pill", pillInp.value);
+
+      const headInp = metaEdit.createEl("input", { cls: "tos-stepper-edit-input is-wide", type: "text" });
+      headInp.value = stage.headline;
+      headInp.placeholder = "本步重點標題";
+      headInp.oninput = () => this.updateStageOverride("headline", headInp.value);
     } else {
       const headline = shell.createDiv({ cls: "tos-stepper-headline" });
       headline.appendText(stage.headline);
@@ -419,7 +573,7 @@ export class StrategyReplayModal extends Modal {
       headline.title = stage.summary;
     }
 
-    // 主內容：左欄清單 + 右欄圖解
+    // 主內容：左欄清單 + 右欄圖解（含圖解編輯器）
     const main = shell.createDiv({ cls: "tos-stepper-main" });
     const leftCol = main.createDiv({ cls: "tos-stepper-left" });
     this.renderCheckGroup(leftCol, "is-watch", "看圖", "watch", stage.watch);
