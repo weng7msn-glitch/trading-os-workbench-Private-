@@ -50,8 +50,8 @@ function buildReversionStages(
       ],
       action: [
         "浮盈 +0.8R～+1.0R 先將止損縮至 -0.5R（風險砍半）",
-        "首個 5M Pivot 形成後推進至 BE（保本），並依 1H EMA50 追蹤",
-        "動能回流不分批平倉，完整持有至 1:3R 目標位",
+        "首個 5M Pivot 形成後推進至 BE（保本），並依 1H EMA50 三階移損追蹤",
+        "目標 ≥ 1:3R，不分批平倉，交由移動止損直到打破 1H 結構才離場",
       ],
       veto: [
         "任一時框回調先掃過昨日高低點（PDH/PDL）直接放棄",
@@ -523,7 +523,7 @@ export const STEPPER_PLAYBOOKS: StepperPlaybook[] = [
           { id: "v7_tl_rr", label: "LIQ-12 留白與不重進" },
         ],
         watch: [
-          "結構止損距離對比區間對側目標，是否滿足 ≥ 1:2R",
+          "結構止損距離對比區間對側目標，是否滿足 ≥ 1:2R（安全損門檻 ≥ 1:1.3R）",
         ],
         action: [
           "止損外側適度留白防二次甩尾掃損",

@@ -4891,6 +4891,17 @@ class TradingOSView extends ItemView {
     const topHdr = topCard.createDiv({ cls: "tos-card-title" });
     topHdr.createSpan({ text: uiTitle("card_strat_selector", "📐 三軌策略切換、原課鐵律") });
     topHdr.createSpan({ cls: `tos-strat-collapsed-pill is-${cur.id}`, text: cur.title });
+    const replayBtn = topHdr.createEl("button", {
+      cls: "tos-filter-pill tos-replay-launch-btn",
+      text: "🧭 實戰拆解",
+      title: "開啟三軌策略全圖解逐步拆解導覽（動能回流／壓縮破位／流動性）",
+    });
+    replayBtn.onclick = (ev) => {
+      ev.stopPropagation();
+      new StrategyReplayModal(this.app, {
+        onOpenNote: (p: string) => this.openNote(p),
+      }).open();
+    };
     const cov = countCoveredDiagrams(this.app);
     const topToolbar = topHdr.createDiv({ cls: "tos-strat-toolbar" });
     topToolbar.onclick = (ev) => ev.stopPropagation();
@@ -4912,17 +4923,6 @@ class TradingOSView extends ItemView {
         this.render(false);
       };
     }
-    const replayBtn = topToolbar.createEl("button", {
-      cls: "tos-filter-pill tos-replay-launch-btn",
-      text: "🧭 實戰拆解",
-      title: "開啟三軌策略全圖解逐步拆解導覽（動能回流／壓縮破位／流動性）",
-    });
-    replayBtn.onclick = (ev) => {
-      ev.stopPropagation();
-      new StrategyReplayModal(this.app, {
-        onOpenNote: (p: string) => this.openNote(p),
-      }).open();
-    };
     topToolbar.createSpan({
       cls: "tos-diag-cov-pill",
       text: `🖼 圖庫 ${cov.covered}/${cov.total}`,

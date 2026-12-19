@@ -5031,6 +5031,7 @@ button.tos-video-chip.is-active {
    15. HTML5 Canvas 互動策略演練播放器 (StrategyReplayModal)
    -------------------------------------------------------------------------- */
 .tos-replay-launch-btn {
+  margin-left: 8px;
   border-color: color-mix(in srgb, #38bdf8 48%, transparent) !important;
   background: color-mix(in srgb, #38bdf8 12%, transparent) !important;
   color: #7dd3fc !important;
@@ -5312,111 +5313,194 @@ body.theme-light .tos-replay-stat-v {
   gap: 10px;
 }
 
-.tos-stepper-top,
-.tos-stepper-nav {
+.tos-stepper-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
-.tos-stepper-pb-grp,
-.tos-stepper-act-grp,
-.tos-stepper-pills,
-.tos-stepper-pager,
-.tos-stepper-vis-acts {
+.tos-stepper-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--background-secondary) 85%, transparent);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.tos-stepper-tab {
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tos-stepper-tab:hover {
+  color: var(--text-normal);
+}
+
+.tos-stepper-tab.is-active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+body.theme-light .tos-stepper-tab.is-active {
+  color: #0369a1;
+}
+
+.tos-stepper-edit-grp {
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-left: auto;
+}
+
+.tos-stepper-edit-btn {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tos-stepper-edit-btn:hover {
+  color: var(--text-normal);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.tos-stepper-edit-btn.is-active {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #86efac;
+}
+
+body.theme-light .tos-stepper-edit-btn.is-active {
+  color: #15803d;
+}
+
+.tos-stepper-nav {
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.tos-stepper-steps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
-.tos-stepper-chip,
-.tos-stepper-pill,
-.tos-stepper-btn {
-  padding: 6px 13px;
+.tos-stepper-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 8px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tos-stepper-step:hover {
+  color: var(--text-normal);
+}
+
+.tos-stepper-step.is-active {
+  color: #7dd3fc;
+  border-bottom-color: #38bdf8;
+  font-weight: 700;
+}
+
+body.theme-light .tos-stepper-step.is-active {
+  color: #0369a1;
+}
+
+.tos-stepper-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--text-muted);
+}
+
+.tos-stepper-step.is-active .tos-stepper-step-num {
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
+
+body.theme-light .tos-stepper-step.is-active .tos-stepper-step-num {
+  color: #0369a1;
+}
+
+.tos-stepper-chip {
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid var(--background-modifier-border);
   background: var(--background-primary);
   color: var(--text-normal);
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.tos-stepper-chip:hover,
-.tos-stepper-pill:hover,
-.tos-stepper-btn:hover:not(:disabled) {
+.tos-stepper-chip:hover {
   border-color: rgba(56, 189, 248, 0.55);
 }
 
-.tos-stepper-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.tos-stepper-chip.is-active,
-.tos-stepper-pill.is-active,
-.tos-stepper-btn.is-primary {
+.tos-stepper-chip.is-active {
   background: rgba(56, 189, 248, 0.18);
   border-color: #38bdf8;
   color: #7dd3fc;
 }
 
-body.theme-light .tos-stepper-chip.is-active,
-body.theme-light .tos-stepper-pill.is-active,
-body.theme-light .tos-stepper-btn.is-primary {
+body.theme-light .tos-stepper-chip.is-active {
   color: #0369a1;
 }
 
-.tos-stepper-counter {
-  font-size: 12px;
+.tos-stepper-edit-input,
+.tos-stepper-edit-area {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-family: inherit;
+  padding: 7px 10px;
+}
+
+.tos-stepper-edit-input {
+  font-size: 15.5px;
   font-weight: 700;
-  color: var(--text-muted);
-  padding: 0 4px;
 }
 
-.tos-stepper-hdr {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--background-secondary) 85%, transparent);
-  border: 1px solid var(--background-modifier-border);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.tos-stepper-badges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.tos-stepper-tf,
-.tos-stepper-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #7dd3fc;
-}
-
-.tos-stepper-badge {
-  background: rgba(245, 158, 11, 0.14);
-  border-color: rgba(245, 158, 11, 0.4);
-  color: #fbbf24;
-}
-
-body.theme-light .tos-stepper-tf {
-  color: #0369a1;
-}
-
-body.theme-light .tos-stepper-badge {
-  color: #b45309;
+.tos-stepper-edit-area {
+  font-size: 13.5px;
+  line-height: 1.55;
+  resize: vertical;
 }
 
 .tos-stepper-headline {
@@ -5561,28 +5645,30 @@ body.theme-light .tos-stepper-badge {
 
 .tos-stepper-vis-head {
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tos-stepper-vis-row1 {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.tos-stepper-vis-meta {
+.tos-stepper-vis-codes {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.tos-stepper-vis-acts {
+  flex-wrap: wrap;
   margin-left: auto;
-  justify-content: flex-end;
 }
 
-.tos-stepper-vis-tabs {
+.tos-stepper-vis-row2 {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
   flex-wrap: wrap;
 }
@@ -5591,6 +5677,7 @@ body.theme-light .tos-stepper-badge {
   font-size: 14px;
   font-weight: 700;
   color: var(--text-normal);
+  text-align: left;
 }
 
 .tos-stepper-vis-body {
