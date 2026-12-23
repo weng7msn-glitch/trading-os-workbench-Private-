@@ -3243,7 +3243,7 @@ body.theme-light .tos-series-rate {
   min-width: 0;
 }
 
-.tos-ed-card-top-fields :is(.tos-f-tag, .tos-f-head) {
+.tos-ed-card-top-fields .tos-f-tag {
   flex: 0 0 96px;
 }
 
@@ -3259,8 +3259,8 @@ body.theme-light .tos-series-rate {
   flex: 0 0 180px;
 }
 
-.tos-ed-card-top-fields :is(.tos-f-title, .tos-f-name, .tos-f-keys, .tos-f-lad-steps) {
-  flex: 1 1 220px;
+.tos-ed-card-top-fields :is(.tos-f-title, .tos-f-name, .tos-f-keys, .tos-f-lad-steps, .tos-f-head) {
+  flex: 1 1 260px;
 }
 
 .tos-ed-card-actions {
